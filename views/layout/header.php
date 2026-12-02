@@ -20,12 +20,12 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta charset="UTF-8">
     <title>Lovelya Wedding â€” <?= Security::e($breadcrumbTitle) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="assets/css/atelier.css" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=5">
 </head>
 <body>
 <?php if ($user): ?>
@@ -136,5 +136,6 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
         </div>
     <?php endif; ?>
 <?php endif; ?>
+
 
 

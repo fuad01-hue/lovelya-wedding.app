@@ -2,7 +2,6 @@
     const sidebar = document.querySelector(".sidebar, #sidebar, aside");
     if (!sidebar) return;
 
-    // Hapus tombol lama jika ada
     const oldFab = document.getElementById("mobileMenuFab");
     if (oldFab) oldFab.remove();
 
@@ -14,7 +13,6 @@
         btn.setAttribute("aria-label", "Menu Navigasi");
         btn.innerHTML = "&#9776; Menu";
 
-        // Sisipkan tombol ke dalam topbar/breadcrumb paling atas
         const topbar = document.querySelector(".topbar, .top-header, header, nav.navbar, .main-content > div:first-child, main > div:first-child");
         if (topbar) {
             topbar.insertBefore(btn, topbar.firstChild);
