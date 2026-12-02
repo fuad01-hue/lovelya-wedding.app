@@ -1,15 +1,3 @@
--- ============================================================================
--- DATABASE: Sistem Informasi Manajemen Pemesanan, Transaksi, dan Inventaris
--- OBJEK   : Lovelya Wedding (Sponsor: Bapak Zulfikar)
--- VERSI   : 2.0 (Modern Bridal Atelier Edition - Verified Seed Credentials)
--- ============================================================================
-
-CREATE DATABASE IF NOT EXISTS `lovelya_wedding`
-  DEFAULT CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE `lovelya_wedding`;
-
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS `denda`;
