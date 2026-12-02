@@ -1,5 +1,5 @@
 ﻿/* =========================================================
-   LOVELYA WEDDING — FULL MOBILE RESPONSIVE (LOGIN & DASHBOARD)
+   LOVELYA WEDDING — FULL MOBILE RESPONSIVE (V4)
    ========================================================= */
 *, *::before, *::after {
     box-sizing: border-box;
@@ -14,20 +14,21 @@ html, body {
     padding: 0;
 }
 
-/* Semua tabel bisa digeser horizontal dengan halus di layar kecil */
+/* Tabel bisa digeser horizontal secara mulus di layar sempit */
 .table-responsive,
 .card-body > table,
 table.table,
 table {
     display: block;
     width: 100%;
+    max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
 }
 
 @media (max-width: 768px) {
     /* =====================================================
-       A. KHUSUS HALAMAN LOGIN (Halaman tanpa sidebar)
+       A. KHUSUS HALAMAN LOGIN (Tanpa Sidebar)
        ===================================================== */
     body:not(:has(.sidebar)):not(:has(#sidebar)):not(:has(aside)),
     body:not(:has(.sidebar)):not(:has(#sidebar)):not(:has(aside)) > div,
@@ -85,14 +86,14 @@ table {
     .demo-accounts button,
     .quick-login button {
         flex: 1 1 calc(50% - 0.45rem) !important;
-        font-size: 0.8rem !important;
-        padding: 0.45rem 0.5rem !important;
+        font-size: 0.82rem !important;
+        padding: 0.5rem !important;
     }
 
     /* =====================================================
        B. HALAMAN DASBOR & MODUL INTERNAL (Dengan Sidebar)
        ===================================================== */
-    /* Sidebar berubah menjadi laci geser (drawer) dari kiri */
+    /* Sidebar menjadi laci geser (drawer) dari kiri */
     .sidebar,
     #sidebar,
     aside {
@@ -115,27 +116,7 @@ table {
         box-shadow: 0 0 0 100vw rgba(0, 0, 0, 0.55) !important;
     }
 
-    /* Tombol Hamburger Mengambang di Pojok Kiri Atas */
-    #mobileMenuFab {
-        position: fixed !important;
-        top: 10px !important;
-        left: 10px !important;
-        z-index: 1055 !important;
-        background: #2c2420 !important;
-        color: #ffffff !important;
-        border: 1px solid rgba(255,255,255,0.15) !important;
-        border-radius: 10px !important;
-        padding: 8px 13px !important;
-        font-size: 13px !important;
-        font-weight: 600 !important;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22) !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 6px !important;
-        cursor: pointer !important;
-    }
-
-    /* Konten utama penuh selebar layar HP dengan ruang atas untuk tombol Menu */
+    /* Konten utama penuh selebar layar HP */
     .main-content,
     .content-wrapper,
     main,
@@ -144,72 +125,139 @@ table {
         margin-left: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
-        padding: 3.75rem 0.85rem 1.5rem 0.85rem !important;
+        min-width: 0 !important;
+        padding: 0 0 1.5rem 0 !important;
     }
 
-    /* Topbar / Header Dasbor agar rapi di sebelah kanan tombol Menu */
+    /* Bar Navigasi Atas (Topbar / Breadcrumb) sejajar rapi dengan tombol Menu */
     .topbar,
     .top-header,
-    header.navbar,
-    .page-header,
-    .d-flex.justify-content-between.align-items-center {
+    .header,
+    nav.navbar,
+    .breadcrumb-bar,
+    .main-content > div:first-child,
+    main > div:first-child {
+        display: flex !important;
+        align-items: center !important;
         flex-wrap: wrap !important;
-        gap: 0.6rem !important;
-    }
-
-    h1, .h1, h2, .h2 {
-        font-size: 1.25rem !important;
-        line-height: 1.3 !important;
-    }
-
-    /* Grid Kartu Statistik (KPI) & Dashboard agar tersusun rapi */
-    .row > [class*="col-md-"],
-    .row > [class*="col-lg-"],
-    .row > [class*="col-xl-"],
-    .stats-grid,
-    .kpi-grid,
-    .dashboard-grid {
+        gap: 0.55rem !important;
         width: 100% !important;
         max-width: 100% !important;
-        flex: 0 0 100% !important;
-        grid-template-columns: 1fr !important;
+        padding: 0.75rem 0.9rem !important;
     }
 
+    /* Padding isi halaman di bawah topbar */
+    .main-content > *:not(:first-child),
+    main > *:not(:first-child),
+    .container,
+    .container-fluid {
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+        max-width: 100% !important;
+    }
+
+    /* Tombol Hamburger menyatu rapi di bar atas */
+    #mobileMenuBtn {
+        background: #2c2420 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 6px 11px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        cursor: pointer !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* Judul Halaman */
+    h1, .h1 {
+        font-size: 1.4rem !important;
+        line-height: 1.25 !important;
+    }
+
+    h2, .h2 {
+        font-size: 1.15rem !important;
+    }
+
+    /* Paksa semua barisan kartu KPI (Pesanan Aktif, Pembayaran Masuk, Sisa Piutang, dll.) menjadi 1 kolom ke bawah */
+    .stats-grid,
+    .kpi-grid,
+    .summary-grid,
+    .metrics-grid,
+    .stat-cards,
+    .card-group,
+    .row {
+        display: flex !important;
+        flex-direction: column !important;
+        grid-template-columns: 1fr !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        gap: 0.65rem !important;
+    }
+
+    .stats-grid > *,
+    .kpi-grid > *,
+    .summary-grid > *,
+    .metrics-grid > *,
+    .stat-cards > *,
+    .card-group > *,
+    .row > * {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: none !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    /* Kotak Pengingat / Alert agar teks membungkus rapi & tidak terpotong ke kanan */
+    .alert,
+    .reminder-box,
+    .warning-box,
+    [class*="alert"],
+    [class*="reminder"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+        padding: 0.85rem 1rem !important;
+        font-size: 0.85rem !important;
+        line-height: 1.45 !important;
+    }
+
+    .alert li,
+    [class*="alert"] li {
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
+
+    /* Kartu Umum & Tabel */
     .card {
+        width: 100% !important;
+        max-width: 100% !important;
         border-radius: 12px !important;
         margin-bottom: 0.85rem !important;
-        width: 100% !important;
     }
 
-    .card-header {
-        padding: 0.85rem 1rem !important;
-        flex-wrap: wrap !important;
-        gap: 0.5rem !important;
-    }
-
+    .card-header,
     .card-body {
         padding: 0.9rem 1rem !important;
     }
 
-    /* Kalender Jadwal Acara agar tidak terpotong */
-    .calendar-grid,
-    .calendar-table,
-    #calendar {
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        font-size: 0.8rem !important;
-    }
-
-    /* Tabel Data & Tombol Aksi di dalam Tabel */
     table th,
     table td {
         font-size: 0.82rem !important;
-        padding: 0.5rem 0.6rem !important;
+        padding: 0.55rem 0.65rem !important;
         white-space: nowrap !important;
-        vertical-align: middle !important;
     }
 
-    /* Form Input, Select & Modal di HP */
+    /* Input Form */
     input.form-control,
     input[type="text"],
     input[type="password"],
@@ -221,25 +269,10 @@ table {
         max-width: 100% !important;
         font-size: 16px !important;
     }
-
-    .modal-dialog {
-        margin: 0.5rem !important;
-        max-width: calc(100vw - 1rem) !important;
-    }
-
-    .modal-footer {
-        flex-wrap: wrap !important;
-        gap: 0.45rem !important;
-    }
-
-    .modal-footer .btn {
-        width: 100% !important;
-        margin: 0 !important;
-    }
 }
 
 @media (min-width: 769px) {
-    #mobileMenuFab {
+    #mobileMenuBtn {
         display: none !important;
     }
 }

@@ -2,15 +2,25 @@
     const sidebar = document.querySelector(".sidebar, #sidebar, aside");
     if (!sidebar) return;
 
-    // Cegah duplikasi tombol jika sudah ada
-    let btn = document.getElementById("mobileMenuFab");
+    // Hapus tombol lama jika ada
+    const oldFab = document.getElementById("mobileMenuFab");
+    if (oldFab) oldFab.remove();
+
+    let btn = document.getElementById("mobileMenuBtn");
     if (!btn) {
         btn = document.createElement("button");
-        btn.id = "mobileMenuFab";
+        btn.id = "mobileMenuBtn";
         btn.type = "button";
-        btn.setAttribute("aria-label", "Buka Menu Navigasi");
+        btn.setAttribute("aria-label", "Menu Navigasi");
         btn.innerHTML = "&#9776; Menu";
-        document.body.appendChild(btn);
+
+        // Sisipkan tombol ke dalam topbar/breadcrumb paling atas
+        const topbar = document.querySelector(".topbar, .top-header, header, nav.navbar, .main-content > div:first-child, main > div:first-child");
+        if (topbar) {
+            topbar.insertBefore(btn, topbar.firstChild);
+        } else {
+            document.body.insertBefore(btn, document.body.firstChild);
+        }
     }
 
     btn.addEventListener("click", function (e) {
@@ -19,7 +29,6 @@
         btn.innerHTML = isOpen ? "&#10005; Tutup" : "&#9776; Menu";
     });
 
-    // Tutup drawer saat pengguna menekan area gelap di luar sidebar
     document.addEventListener("click", function (e) {
         if (
             document.body.classList.contains("mobile-nav-open") &&
@@ -31,7 +40,6 @@
         }
     });
 
-    // Tutup drawer otomatis setelah memilih tautan menu
     sidebar.querySelectorAll("a").forEach(function (link) {
         link.addEventListener("click", function () {
             document.body.classList.remove("mobile-nav-open");
