@@ -21,10 +21,11 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Lovelya Wedding — <?= Security::e($breadcrumbTitle) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="assets/css/atelier.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/responsive.css">
 </head>
 <body>
 <?php if ($user): ?>
