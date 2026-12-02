@@ -61,7 +61,7 @@
 
             <div class="mt-4 pt-3" style="border-top: 1px solid var(--border-hairline);">
                 <div style="font-size: 11.5px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">
-                    Isi Cepat Akun Demo (Sandi: <code class="font-mono-code">password</code>)
+                    Isi Cepat Akun Demo (Sandi: <code class="font-mono-code">password123</code>)
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <button type="button" class="demo-pill-btn" onclick="fillDemo('owner')">Owner (Zulfikar)</button>
