@@ -76,7 +76,7 @@
 <script>
 function fillDemo(user) {
     document.getElementById('usernameInput').value = user;
-    document.getElementById('passwordInput').value = 'password';
+    document.getElementById('passwordInput').value = 'password123';
 }
 </script>
 <?php require __DIR__ . '/../layout/footer.php'; ?>
