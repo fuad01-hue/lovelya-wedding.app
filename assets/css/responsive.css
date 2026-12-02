@@ -1,5 +1,5 @@
 ﻿/* =========================================================
-   LOVELYA WEDDING — MOBILE & TABLET RESPONSIVE (LATEST)
+   LOVELYA WEDDING — BRAND LOGO & MOBILE RESPONSIVE (V6)
    ========================================================= */
 *, *::before, *::after {
     box-sizing: border-box;
@@ -14,7 +14,39 @@ html, body {
     padding: 0;
 }
 
-/* Tabel bisa digeser horizontal secara mulus di layar sempit */
+/* Gaya Gambar Logo */
+.lovelya-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.lovelya-logo-img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.lovelya-logo-lg {
+    width: 40px;
+    height: 40px;
+}
+
+.lovelya-login-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #2b3342;
+}
+
+/* Tabel bisa digeser horizontal secara mulus */
 .table-responsive,
 .card-body > table,
 table.table,
