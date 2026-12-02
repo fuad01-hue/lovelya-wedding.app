@@ -1,0 +1,104 @@
+<?php
+/**
+ * Front Controller - Sistem Informasi Manajemen Pemesanan, Transaksi, dan Inventaris
+ * Lovelya Wedding (Arsitektur 3 Lapis: Presentation -> Business Logic -> Data Access)
+ */
+require_once __DIR__ . '/config/Security.php';
+require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/BookingController.php';
+require_once __DIR__ . '/controllers/PaymentController.php';
+require_once __DIR__ . '/controllers/InventoryController.php';
+require_once __DIR__ . '/controllers/MasterUserReportController.php';
+
+Security::initSession();
+
+$page = $_GET['page'] ?? (isset($_SESSION['user']) ? 'dashboard' : 'login');
+
+switch ($page) {
+    case 'login':
+        (new AuthController())->login();
+        break;
+    case 'logout':
+        (new AuthController())->logout();
+        break;
+    case 'dashboard':
+        Security::requireLogin();
+        $reportModel = new ReportModel();
+        $bookingModel = new BookingModel();
+        $ringkasan = $reportModel->getRingkasanDashboard();
+        $jadwalSemua = $bookingModel->getAllPesanan();
+        require __DIR__ . '/views/dashboard/index.php';
+        break;
+
+    case 'pesanan':
+        (new BookingController())->index();
+        break;
+    case 'pesanan_simpan':
+        (new BookingController())->simpan();
+        break;
+    case 'pesanan_detail':
+        (new BookingController())->detail();
+        break;
+    case 'pesanan_update':
+        (new BookingController())->update();
+        break;
+    case 'pesanan_batalkan':
+        (new BookingController())->batalkan();
+        break;
+    case 'pesanan_assign_tim':
+        (new BookingController())->assignTim();
+        break;
+    case 'jadwal_tim':
+        (new BookingController())->jadwalTimLapangan();
+        break;
+
+    case 'pembayaran':
+        (new PaymentController())->index();
+        break;
+    case 'pembayaran_simpan':
+        (new PaymentController())->simpan();
+        break;
+    case 'kuitansi':
+        (new PaymentController())->kuitansi();
+        break;
+
+    case 'inventaris':
+        (new InventoryController())->index();
+        break;
+    case 'inventaris_simpan_barang':
+        (new InventoryController())->simpanBarang();
+        break;
+    case 'inventaris_keluar':
+        (new InventoryController())->barangKeluar();
+        break;
+    case 'inventaris_kembali':
+        (new InventoryController())->barangKembali();
+        break;
+
+    case 'master':
+        (new MasterController())->index();
+        break;
+    case 'master_simpan_klien':
+        (new MasterController())->simpanKlien();
+        break;
+    case 'master_simpan_paket':
+        (new MasterController())->simpanPaket();
+        break;
+
+    case 'pengguna':
+        (new UserController())->index();
+        break;
+    case 'pengguna_simpan':
+        (new UserController())->simpan();
+        break;
+    case 'pengguna_toggle':
+        (new UserController())->toggle();
+        break;
+    case 'laporan':
+        (new ReportController())->index();
+        break;
+
+    default:
+        header('Location: index.php?page=dashboard');
+        exit;
+}

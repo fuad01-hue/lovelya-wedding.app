@@ -1,0 +1,137 @@
+<?php
+$user = $_SESSION['user'] ?? null;
+$flash = Security::getFlash();
+$currentPage = $_GET['page'] ?? 'dashboard';
+
+$pageLabels = [
+    'dashboard' => 'Dasbor & Kalender Ketersediaan',
+    'pesanan' => 'Pemesanan & Penjadwalan Acara',
+    'pesanan_detail' => 'Rincian Pesanan & Penugasan Tim',
+    'pembayaran' => 'Transaksi DP, Pelunasan & Kuitansi',
+    'kuitansi' => 'Kuitansi Resmi Pembayaran',
+    'inventaris' => 'Inventaris Dekorasi & Denda',
+    'master' => 'Data Master Klien & Paket',
+    'jadwal_tim' => 'Jadwal Tugas Lapangan',
+    'laporan' => 'Laporan Operasional & Keuangan Owner',
+    'pengguna' => 'Manajemen Hak Akses Pengguna',
+];
+$breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lovelya Wedding — <?= Security::e($breadcrumbTitle) ?></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/css/atelier.css" rel="stylesheet">
+</head>
+<body>
+<?php if ($user): ?>
+<div class="atelier-shell">
+    <!-- ARCHITECTURAL SIDEBAR RAIL -->
+    <aside class="atelier-rail no-print">
+        <a href="index.php?page=dashboard" class="rail-brand">
+            <div class="rail-monogram">LW</div>
+            <div>
+                <div class="rail-brand-title">Lovelya Wedding</div>
+                <div class="rail-brand-sub">Atelier Management</div>
+            </div>
+        </a>
+
+        <nav class="rail-nav">
+            <div class="rail-section-label">Ringkasan</div>
+            <a class="rail-link <?= $currentPage === 'dashboard' ? 'active' : '' ?>" href="index.php?page=dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Dasbor & Kalender</span>
+            </a>
+
+            <?php if (in_array($user['peran'], ['Admin', 'Owner'], true)): ?>
+                <div class="rail-section-label">Operasional Acara</div>
+                <a class="rail-link <?= str_starts_with($currentPage, 'pesanan') ? 'active' : '' ?>" href="index.php?page=pesanan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <span>Pemesanan & Jadwal</span>
+                </a>
+                <a class="rail-link <?= in_array($currentPage, ['pembayaran', 'kuitansi']) ? 'active' : '' ?>" href="index.php?page=pembayaran">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    <span>Transaksi & Kuitansi</span>
+                </a>
+
+                <div class="rail-section-label">Logistik & Master</div>
+                <a class="rail-link <?= $currentPage === 'inventaris' ? 'active' : '' ?>" href="index.php?page=inventaris">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    <span>Inventaris & Denda</span>
+                </a>
+                <a class="rail-link <?= $currentPage === 'master' ? 'active' : '' ?>" href="index.php?page=master">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Klien & Paket Layanan</span>
+                </a>
+            <?php endif; ?>
+
+            <?php if ($user['peran'] === 'Tim Lapangan'): ?>
+                <div class="rail-section-label">Penugasan Lapangan</div>
+                <a class="rail-link <?= $currentPage === 'jadwal_tim' ? 'active' : '' ?>" href="index.php?page=jadwal_tim">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Jadwal Tugas Saya</span>
+                </a>
+            <?php endif; ?>
+
+            <?php if ($user['peran'] === 'Owner'): ?>
+                <div class="rail-section-label">Eksekutif Owner</div>
+                <a class="rail-link <?= $currentPage === 'laporan' ? 'active' : '' ?>" href="index.php?page=laporan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span>Laporan Periode</span>
+                </a>
+                <a class="rail-link <?= $currentPage === 'pengguna' ? 'active' : '' ?>" href="index.php?page=pengguna">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Hak Akses Pengguna</span>
+                </a>
+            <?php endif; ?>
+        </nav>
+
+        <div class="rail-footer">
+            <div class="rail-user-role">
+                <?= Security::e($user['peran']) ?><?= $user['sub_peran'] ? ' &middot; ' . Security::e($user['sub_peran']) : '' ?>
+            </div>
+            <div class="rail-user-name"><?= Security::e($user['nama_lengkap']) ?></div>
+            <a href="index.php?page=logout" class="btn-rail-logout">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Keluar Sesi</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="atelier-main">
+        <header class="atelier-topbar no-print">
+            <div class="topbar-breadcrumb">
+                <span>Lovelya Wedding</span>
+                <span>/</span>
+                <strong><?= Security::e($breadcrumbTitle) ?></strong>
+            </div>
+            <div class="topbar-meta">
+                <span><?= Security::tanggalIndo(date('Y-m-d')) ?></span>
+                <span class="session-pill" title="Sesi otomatis berakhir setelah 30 menit tidak aktif (NFR-08)">
+                    <span class="session-dot"></span>
+                    Sesi Aktif (30m)
+                </span>
+            </div>
+        </header>
+
+        <main class="atelier-content">
+            <?php if ($flash): ?>
+                <div class="atelier-alert <?= Security::e($flash['type']) ?> no-print" role="alert">
+                    <div><?= Security::e($flash['message']) ?></div>
+                    <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()"></button>
+                </div>
+            <?php endif; ?>
+<?php else: ?>
+    <?php if ($flash): ?>
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1080; max-width: 440px;">
+            <div class="atelier-alert <?= Security::e($flash['type']) ?> shadow-sm" role="alert">
+                <div class="me-3"><?= Security::e($flash['message']) ?></div>
+                <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()"></button>
+            </div>
+        </div>
+    <?php endif; ?>
+<?php endif; ?>
