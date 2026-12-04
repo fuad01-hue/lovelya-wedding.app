@@ -134,9 +134,13 @@ INSERT INTO `pengguna` (`nama_lengkap`, `username`, `password_hash`, `peran`, `s
 ('Andi Pratama', 'dekor_andi', '$2b$12$JjQxcFRUeTzU2QlKjEtJ5uUnJSPh/4pF81egfu/7iIBLPuCBo3J9y', 'Tim Lapangan', 'Dekorasi', 1);
 
 INSERT INTO `paket_layanan` (`nama_paket`, `deskripsi`, `harga`) VALUES
-('Paket Silver Intimate', 'Dekorasi pelaminan standar 4m, rias akad + 1 baju resepsi, dokumentasi dasar.', 12000000.00),
-('Paket Gold Royal', 'Dekorasi pelaminan 6m + bunga segar, rias akad & 2 baju resepsi, tenda tamu, foto & video.', 22500000.00),
-('Paket Platinum Exclusive', 'Dekorasi full gedung/ballroom 8m, rias lengkap keluarga & pengantin, MC, hiburan, album eksklusif.', 35000000.00);
+('Pelaminan Sedang (Ukuran 5 meter)', 'Kategori Pelaminan - Dekorasi pelaminan ukuran 5 meter dengan rangkaian bunga elegan dan pencahayaan.', 10000000.00),
+('Pelaminan Tinggi', 'Kategori Pelaminan - Dekorasi pelaminan megah (Rp 25.000.000 - Rp 30.000.000 sesuai desain & kebutuhan acara).', 25000000.00),
+('Rias Wedding', 'Kategori Rias & Makeup - Rias pengantin lengkap untuk acara resepsi pernikahan.', 3500000.00),
+('Rias Unduh Mantu', 'Kategori Rias & Makeup - Rias pengantin lengkap untuk acara ngunduh mantu.', 3000000.00),
+('Rias Akad Nikah', 'Kategori Rias & Makeup - Rias pengantin khidmat khusus prosesi akad nikah.', 2000000.00),
+('Makeup Wisuda', 'Kategori Rias & Makeup - Makeup flawless dan tahan lama untuk acara wisuda.', 300000.00),
+('Dekor Photobooth Wedding & Tunangan', 'Kategori Dekorasi Tambahan - Dekorasi sudut photobooth estetik untuk acara wedding maupun tunangan.', 1000000.00);
 
 INSERT INTO `klien` (`nama_klien`, `no_telepon`, `alamat`) VALUES
 ('Nadia Putri & Dimas Saputra', '081265432101', 'Jl. Merdeka No. 45, Lhokseumawe'),
@@ -150,8 +154,8 @@ INSERT INTO `barang_inventaris` (`kode_barang`, `nama_barang`, `kategori`, `juml
 ('INV-005', 'Kotak Angpao Akrilik Eksklusif', 'Perlengkapan Resepsi', 8, 'Baik');
 
 INSERT INTO `pesanan_jadwal` (`id_klien`, `id_paket`, `tanggal_acara`, `slot_waktu`, `lokasi_acara`, `catatan_dekorasi`, `status_pesanan`, `total_tagihan`, `status_pembayaran`) VALUES
-(1, 2, DATE_ADD(CURDATE(), INTERVAL 2 DAY), 'Pagi (08:00 - 13:00)', 'Gedung Islamic Center Lhokseumawe', 'Tema sage green & putih, baju adat Aceh saat akad.', 'Booked', 22500000.00, 'DP'),
-(2, 1, DATE_ADD(CURDATE(), INTERVAL 21 DAY), 'Siang/Sore (14:00 - 19:00)', 'Aula Serbaguna Reuleut', 'Tema rustic pastel.', 'Booked', 12000000.00, 'Belum Bayar');
+(1, 2, DATE_ADD(CURDATE(), INTERVAL 2 DAY), 'Pagi (08:00 - 13:00)', 'Gedung Islamic Center Lhokseumawe', 'Tema sage green & putih, baju adat Aceh saat akad.', 'Booked', 25000000.00, 'DP'),
+(2, 1, DATE_ADD(CURDATE(), INTERVAL 21 DAY), 'Siang/Sore (14:00 - 19:00)', 'Aula Serbaguna Reuleut', 'Tema rustic pastel.', 'Booked', 10000000.00, 'Belum Bayar');
 
 INSERT INTO `penugasan_tim` (`id_pesanan`, `id_user`, `peran_penugasan`) VALUES
 (1, 3, 'MUA Utama Pengantin'),

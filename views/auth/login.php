@@ -250,7 +250,10 @@
                     <input type="text" id="usernameInput" name="username" class="form-control-atelier" required autofocus placeholder="Contoh: Nadia Putri atau admin">
                 </div>
                 <div class="mb-4">
-                    <label class="form-label-atelier" for="passwordInput">Kata Sandi</label>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label-atelier mb-0" for="passwordInput">Kata Sandi</label>
+                        <a href="forgot_password.php" style="font-size: 12px; font-weight: 600; color: var(--accent-terracotta); text-decoration: none;">Lupa kata sandi?</a>
+                    </div>
                     <div class="lw-pw-wrap">
                         <input type="password" id="passwordInput" name="password" class="form-control-atelier" required placeholder="Masukkan kata sandi">
                         <button type="button" class="lw-pw-eye" id="toggleLoginPw" aria-label="Tampilkan kata sandi">

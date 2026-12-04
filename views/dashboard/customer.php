@@ -5,24 +5,73 @@ if (empty($paketList)) {
     $paketList = [
         [
             'id_paket'   => 1,
-            'nama_paket' => 'Paket Silver Intimate',
-            'deskripsi'  => 'Dekorasi pelaminan standar 4m, rias akad + 1 baju resepsi, dokumentasi dasar.',
-            'harga'      => 12000000,
+            'nama_paket' => 'Pelaminan Sedang (Ukuran 5 meter)',
+            'deskripsi'  => 'Kategori Pelaminan - Dekorasi pelaminan ukuran 5 meter dengan rangkaian bunga elegan dan pencahayaan.',
+            'harga'      => 10000000,
         ],
         [
             'id_paket'   => 2,
-            'nama_paket' => 'Paket Gold Royal',
-            'deskripsi'  => 'Dekorasi pelaminan 6m + bunga segar, rias akad & 2 baju resepsi, tenda tamu, foto & video.',
-            'harga'      => 22500000,
+            'nama_paket' => 'Pelaminan Tinggi',
+            'deskripsi'  => 'Kategori Pelaminan - Dekorasi pelaminan megah (Rp 25.000.000 – Rp 30.000.000 sesuai desain & kebutuhan acara).',
+            'harga'      => 25000000,
         ],
         [
             'id_paket'   => 3,
-            'nama_paket' => 'Paket Platinum Grand',
-            'deskripsi'  => 'Dekorasi full gedung/ballroom 8m, rias lengkap keluarga & pengantin, MC, hiburan, album eksklusif.',
-            'harga'      => 35000000,
+            'nama_paket' => 'Rias Wedding',
+            'deskripsi'  => 'Kategori Rias & Makeup - Rias pengantin lengkap untuk acara resepsi pernikahan.',
+            'harga'      => 3500000,
+        ],
+        [
+            'id_paket'   => 4,
+            'nama_paket' => 'Rias Unduh Mantu',
+            'deskripsi'  => 'Kategori Rias & Makeup - Rias pengantin lengkap untuk acara ngunduh mantu.',
+            'harga'      => 3000000,
+        ],
+        [
+            'id_paket'   => 5,
+            'nama_paket' => 'Rias Akad Nikah',
+            'deskripsi'  => 'Kategori Rias & Makeup - Rias pengantin khidmat khusus prosesi akad nikah.',
+            'harga'      => 2000000,
+        ],
+        [
+            'id_paket'   => 6,
+            'nama_paket' => 'Makeup Wisuda',
+            'deskripsi'  => 'Kategori Rias & Makeup - Makeup flawless dan tahan lama untuk acara wisuda.',
+            'harga'      => 300000,
+        ],
+        [
+            'id_paket'   => 7,
+            'nama_paket' => 'Dekor Photobooth Wedding & Tunangan',
+            'deskripsi'  => 'Kategori Dekorasi Tambahan - Dekorasi sudut photobooth estetik untuk acara wedding maupun tunangan.',
+            'harga'      => 1000000,
         ],
     ];
 }
+
+// Kelompokkan paket per kategori secara rapi
+$paketByKategori = [
+    'Pelaminan' => [],
+    'Rias & Makeup' => [],
+    'Dekorasi Tambahan' => [],
+];
+foreach ($paketList as $pkg) {
+    $namaLower = mb_strtolower((string)($pkg['nama_paket'] ?? ''), 'UTF-8');
+    if (strpos($namaLower, 'pelaminan') !== false) {
+        $paketByKategori['Pelaminan'][] = $pkg;
+    } elseif (strpos($namaLower, 'rias') !== false || strpos($namaLower, 'makeup') !== false) {
+        $paketByKategori['Rias & Makeup'][] = $pkg;
+    } else {
+        $paketByKategori['Dekorasi Tambahan'][] = $pkg;
+    }
+}
+
+$formatHargaPaket = static function (array $pkg): string {
+    $namaLower = mb_strtolower((string)($pkg['nama_paket'] ?? ''), 'UTF-8');
+    if (strpos($namaLower, 'pelaminan tinggi') !== false) {
+        return 'Rp 25.000.000 – Rp 30.000.000';
+    }
+    return Security::rupiah($pkg['harga'] ?? 0);
+};
 
 $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user['nama_lengkap'] ?? 'Calon Pengantin') . ' ingin berkonsultasi mengenai paket pernikahan.');
 ?>
@@ -183,9 +232,98 @@ $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user
         color: #8A2044;
     }
 
+    .cust-filter-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .cust-filter-tab {
+        background: var(--bg-subtle);
+        color: var(--ink-secondary);
+        border: 1px solid var(--border-hairline);
+        border-radius: 999px;
+        padding: 0.45rem 0.95rem;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .cust-filter-tab:hover {
+        border-color: var(--accent-terracotta);
+        color: var(--ink-primary);
+    }
+
+    .cust-filter-tab.active {
+        background: var(--accent-terracotta);
+        color: #FFFFFF;
+        border-color: var(--accent-terracotta);
+    }
+
+    .cust-category-group {
+        margin-bottom: 1.75rem;
+    }
+
+    .cust-category-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .cust-category-title {
+        font-family: var(--font-serif);
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.45rem;
+        border-bottom: 1px solid var(--border-hairline);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .cust-schedule-box {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-left: 4px solid var(--accent-terracotta);
+        border-radius: var(--radius-md);
+        padding: 1.25rem 1.35rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .cust-schedule-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+        margin-top: 0.85rem;
+    }
+
+    .cust-schedule-item {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-sm);
+        padding: 0.85rem 1rem;
+    }
+
+    .cust-schedule-label {
+        font-size: 12px;
+        color: var(--ink-secondary);
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .cust-schedule-date {
+        font-family: var(--font-serif);
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--accent-terracotta);
+    }
+
     @media (max-width: 860px) {
         .cust-package-grid,
-        .cust-contact-grid {
+        .cust-contact-grid,
+        .cust-schedule-grid {
             grid-template-columns: 1fr;
         }
     }
@@ -267,26 +405,69 @@ $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user
 <!-- 1. KATALOG PILIHAN PAKET PERNIKAHAN -->
 <div class="atelier-panel" id="katalog-paket">
     <div class="panel-header">
-        <h2 class="panel-title">Katalog Pilihan Paket Pernikahan</h2>
-        <span class="panel-badge"><?= count($paketList) ?> Paket Tersedia</span>
+        <h2 class="panel-title">Katalog Harga Layanan Resmi</h2>
+        <span class="panel-badge"><?= count($paketList) ?> Layanan Tersedia</span>
     </div>
-    <div class="cust-package-grid mb-0">
-        <?php foreach ($paketList as $idx => $pkg): ?>
-            <?php $isFeatured = ($idx === 1); ?>
-            <div class="cust-pkg-card <?= $isFeatured ? 'featured' : '' ?>">
-                <div>
-                    <div class="cust-pkg-tier"><?= $isFeatured ? 'Paling Diminati' : 'Paket Layanan' ?></div>
-                    <div class="cust-pkg-name"><?= Security::e($pkg['nama_paket']) ?></div>
-                    <div class="cust-pkg-price"><?= Security::rupiah($pkg['harga']) ?></div>
-                    <div class="cust-pkg-desc"><?= nl2br(Security::e($pkg['deskripsi'])) ?></div>
-                </div>
-                <button type="button"
-                        class="<?= $isFeatured ? 'btn-atelier-primary' : 'btn-atelier-dark' ?> w-100"
-                        onclick="pilihPaket(<?= (int)$pkg['id_paket'] ?>)">
-                    Pilih Paket Ini
-                </button>
-            </div>
+    <div class="cust-filter-tabs" role="tablist" aria-label="Filter kategori layanan">
+        <button type="button" class="cust-filter-tab active" data-filter="all" onclick="filterKategoriPaket('all', this)">Semua (<?= count($paketList) ?>)</button>
+        <?php foreach ($paketByKategori as $kategoriNama => $items): ?>
+            <?php if (empty($items)) continue; ?>
+            <button type="button" class="cust-filter-tab" data-filter="<?= Security::e($kategoriNama) ?>" onclick="filterKategoriPaket('<?= Security::e($kategoriNama) ?>', this)">
+                <?= Security::e($kategoriNama) ?> (<?= count($items) ?>)
+            </button>
         <?php endforeach; ?>
+    </div>
+    <?php foreach ($paketByKategori as $kategoriNama => $items): ?>
+        <?php if (empty($items)) continue; ?>
+        <div class="cust-category-group" data-category="<?= Security::e($kategoriNama) ?>">
+            <div class="cust-category-title">
+                <span>Kategori <?= Security::e($kategoriNama) ?></span>
+                <span class="panel-badge"><?= count($items) ?> Pilihan</span>
+            </div>
+            <div class="cust-package-grid mb-0">
+                <?php foreach ($items as $pkg): ?>
+                    <?php $isFeatured = (stripos((string)$pkg['nama_paket'], 'Pelaminan Tinggi') !== false); ?>
+                    <div class="cust-pkg-card <?= $isFeatured ? 'featured' : '' ?>">
+                        <div>
+                            <div class="cust-pkg-tier"><?= Security::e($kategoriNama) ?></div>
+                            <div class="cust-pkg-name"><?= Security::e($pkg['nama_paket']) ?></div>
+                            <div class="cust-pkg-price"><?= Security::e($formatHargaPaket($pkg)) ?></div>
+                            <div class="cust-pkg-desc"><?= nl2br(Security::e($pkg['deskripsi'])) ?></div>
+                        </div>
+                        <button type="button"
+                                class="<?= $isFeatured ? 'btn-atelier-primary' : 'btn-atelier-dark' ?> w-100"
+                                onclick="pilihPaket(<?= (int)$pkg['id_paket'] ?>)">
+                            Pilih Paket Ini
+                        </button>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    <?php endforeach; ?>
+</div>
+
+<!-- JADWAL PEMASANGAN & PEMBONGKARAN DEKORASI -->
+<div class="cust-schedule-box" id="jadwal-pemasangan">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-terracotta); font-weight: 700;">Informasi Operasional Tim</div>
+            <h2 class="panel-title mb-0" style="font-size: 1.25rem;">Jadwal Pemasangan &amp; Pembongkaran Dekorasi</h2>
+        </div>
+        <span class="panel-badge">Jadwal Resmi</span>
+    </div>
+    <div class="cust-schedule-grid">
+        <div class="cust-schedule-item">
+            <div class="cust-schedule-label">Pemasangan Pelaminan Tinggi</div>
+            <div class="cust-schedule-date">Tanggal 18</div>
+        </div>
+        <div class="cust-schedule-item">
+            <div class="cust-schedule-label">Pemasangan Pelaminan Sedang</div>
+            <div class="cust-schedule-date">Tanggal 19</div>
+        </div>
+        <div class="cust-schedule-item">
+            <div class="cust-schedule-label">Pembongkaran Dekorasi</div>
+            <div class="cust-schedule-date">Tanggal 21 sore</div>
+        </div>
     </div>
 </div>
 
@@ -320,11 +501,17 @@ $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user
                 <div class="mb-3">
                     <label class="form-label-atelier" for="custPaketSelect">1. Paket Pernikahan</label>
                     <select name="id_paket" id="custPaketSelect" class="form-select-atelier" required onchange="updateRingkasanPaket()">
-                        <option value="" data-harga="0">-- Pilih Paket Pernikahan --</option>
-                        <?php foreach ($paketList as $p): ?>
-                            <option value="<?= (int)$p['id_paket'] ?>" data-harga="<?= (float)$p['harga'] ?>" data-nama="<?= Security::e($p['nama_paket']) ?>">
-                                <?= Security::e($p['nama_paket']) ?> &mdash; <?= Security::rupiah($p['harga']) ?>
-                            </option>
+                        <option value="" data-harga="0">-- Pilih Paket Layanan --</option>
+                        <?php foreach ($paketByKategori as $kategoriNama => $items): ?>
+                            <?php if (empty($items)) continue; ?>
+                            <optgroup label="<?= Security::e($kategoriNama) ?>">
+                                <?php foreach ($items as $p): ?>
+                                    <?php $hargaLabel = $formatHargaPaket($p); ?>
+                                    <option value="<?= (int)$p['id_paket'] ?>" data-harga="<?= (float)$p['harga'] ?>" data-nama="<?= Security::e($p['nama_paket']) ?> (<?= Security::e($hargaLabel) ?>)">
+                                        <?= Security::e($p['nama_paket']) ?> &mdash; <?= Security::e($hargaLabel) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </optgroup>
                         <?php endforeach; ?>
                     </select>
                     <div id="custPaketHint" class="mt-1" style="font-size: 12px; color: var(--accent-terracotta); display: none;"></div>
@@ -413,6 +600,22 @@ $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user
 </div>
 
 <script>
+function filterKategoriPaket(kategori, btnEl) {
+    document.querySelectorAll('.cust-filter-tab').forEach(function (tab) {
+        tab.classList.remove('active');
+    });
+    if (btnEl) {
+        btnEl.classList.add('active');
+    }
+    document.querySelectorAll('.cust-category-group').forEach(function (grp) {
+        if (kategori === 'all' || grp.getAttribute('data-category') === kategori) {
+            grp.style.display = '';
+        } else {
+            grp.style.display = 'none';
+        }
+    });
+}
+
 function pilihPaket(idPaket) {
     var sel = document.getElementById('custPaketSelect');
     if (sel) {
