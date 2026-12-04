@@ -229,7 +229,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             overflow: hidden;
             background:
                 linear-gradient(180deg, rgba(28, 33, 29, 0.12) 0%, rgba(28, 33, 29, 0.45) 48%, rgba(20, 23, 20, 0.92) 100%),
-                url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80') center/cover no-repeat,
+                <?php
+                $jawaImg = 'assets/img/pengantin-jawa.jpg';
+                foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+                    if (file_exists(__DIR__ . '/assets/img/pengantin-jawa.' . $ext)) {
+                        $jawaImg = 'assets/img/pengantin-jawa.' . $ext;
+                        break;
+                    }
+                }
+                ?>
+                url('<?= htmlspecialchars($jawaImg, ENT_QUOTES, 'UTF-8') ?>') center top/cover no-repeat,
                 linear-gradient(155deg, #2d2622 0%, #1c211d 100%);
             display: flex;
             flex-direction: column;

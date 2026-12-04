@@ -38,8 +38,8 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
             position: sticky !important;
             top: 12px;
             z-index: 1030;
-            width: calc(100% - 32px) !important;
-            max-width: 1260px;
+            width: calc(100% - 24px) !important;
+            max-width: 1340px;
             margin: 12px auto 0 !important;
             height: auto !important;
             min-height: 0 !important;
@@ -47,8 +47,8 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
             flex-wrap: nowrap;
             align-items: center !important;
             justify-content: space-between;
-            padding: 8px 14px 8px 18px !important;
-            gap: 1rem;
+            padding: 6px 12px 6px 16px !important;
+            gap: 0.65rem;
             background: #FFFFFF !important;
             color: #1C201E !important;
             border: 1px solid #EAE2D7 !important;
@@ -90,21 +90,25 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
         .atelier-rail .rail-nav {
             display: flex !important;
             flex-direction: row !important;
-            flex-wrap: wrap;
+            flex-wrap: nowrap !important;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.2rem;
             flex: 1 1 auto;
             margin: 0 !important;
             padding: 0 !important;
-            overflow: visible !important;
+            overflow-x: auto !important;
+            scrollbar-width: none;
+        }
+        .atelier-rail .rail-nav::-webkit-scrollbar {
+            display: none;
         }
         .atelier-rail .rail-link {
             display: inline-flex !important;
             align-items: center !important;
-            gap: 8px;
-            padding: 0.48rem 0.95rem !important;
+            gap: 6px;
+            padding: 0.42rem 0.72rem !important;
             margin: 0 !important;
-            font-size: 13.5px !important;
+            font-size: 13px !important;
             font-weight: 500;
             line-height: 1.2 !important;
             color: #4E524F !important;
@@ -112,10 +116,14 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
             border-left: none !important;
             border-radius: 999px !important;
             white-space: nowrap;
+            flex-shrink: 0;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
         .atelier-rail .rail-link svg {
             stroke: currentColor !important;
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
         }
         .atelier-rail .rail-link:hover {
             background: #F6F1EB !important;
@@ -125,6 +133,8 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
             background: #F7ECE8 !important;
             color: #9B4631 !important;
             font-weight: 600 !important;
+            border: none !important;
+            border-left: none !important;
         }
         .atelier-rail .rail-footer {
             display: flex !important;
@@ -141,22 +151,27 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
         }
         .atelier-rail .rail-user-name {
             margin-bottom: 0 !important;
-            font-size: 13px !important;
+            font-size: 12.5px !important;
             font-weight: 600;
             color: #1C201E !important;
             background: #F6F1EB !important;
-            padding: 0.42rem 0.85rem !important;
+            padding: 0.4rem 0.8rem !important;
             border-radius: 999px !important;
             border: 1px solid #EAE2D7 !important;
+            white-space: nowrap !important;
+            flex-shrink: 0;
         }
         .atelier-rail .btn-rail-logout {
-            padding: 0.5rem 1rem !important;
+            padding: 0.42rem 0.9rem !important;
             width: auto !important;
             background: #9B4631 !important;
             color: #FFFFFF !important;
             border: none !important;
             border-radius: 999px !important;
+            font-size: 12.5px !important;
             font-weight: 600;
+            white-space: nowrap !important;
+            flex-shrink: 0;
         }
         .atelier-rail .btn-rail-logout:hover {
             background: #823826 !important;

@@ -75,6 +75,19 @@ $formatHargaPaket = static function (array $pkg): string {
 };
 
 $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user['nama_lengkap'] ?? 'Calon Pengantin') . ' ingin berkonsultasi mengenai paket pernikahan.');
+
+$resolveLocalImg = static function (string $baseName): string {
+    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+        $rel = 'assets/img/' . $baseName . '.' . $ext;
+        if (file_exists(__DIR__ . '/../../' . $rel)) {
+            return $rel;
+        }
+    }
+    return 'assets/img/' . $baseName . '.jpg';
+};
+$jawaImg = $resolveLocalImg('pengantin-jawa');
+$minangImg = $resolveLocalImg('pengantin-minang');
+$unduhMantuImg = $resolveLocalImg('unduh-mantu');
 ?>
 
 <style>
@@ -321,10 +334,54 @@ $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user
         color: var(--accent-terracotta);
     }
 
+    .cust-pkg-thumb {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        object-position: center top;
+        border-radius: var(--radius-sm);
+        margin-bottom: 0.85rem;
+        border: 1px solid var(--border-hairline);
+        display: block;
+    }
+
+    .cust-gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.15rem;
+    }
+
+    .cust-gallery-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        padding: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    .cust-gallery-img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        object-position: center top;
+        border-radius: var(--radius-sm);
+        display: block;
+    }
+
+    .cust-gallery-caption {
+        font-family: var(--font-serif);
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+    }
+
     @media (max-width: 860px) {
         .cust-package-grid,
         .cust-contact-grid,
-        .cust-schedule-grid {
+        .cust-schedule-grid,
+        .cust-gallery-grid {
             grid-template-columns: 1fr;
         }
     }
@@ -427,9 +484,22 @@ $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user
             </div>
             <div class="cust-package-grid mb-0">
                 <?php foreach ($items as $pkg): ?>
-                    <?php $isFeatured = (stripos((string)$pkg['nama_paket'], 'Pelaminan Tinggi') !== false); ?>
+                    <?php
+                    $isFeatured = (stripos((string)$pkg['nama_paket'], 'Pelaminan Tinggi') !== false);
+                    $pkgThumb = '';
+                    if (stripos((string)$pkg['nama_paket'], 'Rias Wedding') !== false) {
+                        $pkgThumb = $minangImg;
+                    } elseif (stripos((string)$pkg['nama_paket'], 'Rias Unduh Mantu') !== false) {
+                        $pkgThumb = $unduhMantuImg;
+                    } elseif (stripos((string)$pkg['nama_paket'], 'Rias Akad Nikah') !== false) {
+                        $pkgThumb = $jawaImg;
+                    }
+                    ?>
                     <div class="cust-pkg-card <?= $isFeatured ? 'featured' : '' ?>">
                         <div>
+                            <?php if ($pkgThumb !== ''): ?>
+                                <img src="<?= Security::e($pkgThumb) ?>" alt="<?= Security::e($pkg['nama_paket']) ?>" class="cust-pkg-thumb" loading="lazy">
+                            <?php endif; ?>
                             <div class="cust-pkg-tier"><?= Security::e($kategoriNama) ?></div>
                             <div class="cust-pkg-name"><?= Security::e($pkg['nama_paket']) ?></div>
                             <div class="cust-pkg-price"><?= Security::e($formatHargaPaket($pkg)) ?></div>
@@ -444,6 +514,29 @@ $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user
             </div>
         </div>
     <?php endforeach; ?>
+</div>
+
+<!-- GALERI PORTOFOLIO RIAS & BUSANA -->
+<div class="atelier-panel mb-4" id="galeri-portofolio">
+    <div class="panel-header">
+        <h2 class="panel-title">Galeri Portofolio Rias &amp; Busana</h2>
+        <span class="panel-badge">Koleksi Adat</span>
+    </div>
+    <div class="cust-gallery-grid mb-3">
+        <div class="cust-gallery-card">
+            <img src="<?= Security::e($minangImg) ?>" alt="Rias Pengantin Adat Minang" class="cust-gallery-img" loading="lazy">
+            <div class="cust-gallery-caption">Rias Pengantin Adat Minang</div>
+        </div>
+        <div class="cust-gallery-card">
+            <img src="<?= Security::e($jawaImg) ?>" alt="Rias Akad Adat Jawa" class="cust-gallery-img" loading="lazy">
+            <div class="cust-gallery-caption">Rias Akad Adat Jawa</div>
+        </div>
+    </div>
+    <div class="text-center">
+        <a href="<?= Security::e(AppConfig::INSTAGRAM_URL) ?>" target="_blank" rel="noopener" class="btn-ig-official">
+            <span>Lihat Portofolio Lainnya di Instagram (@<?= Security::e(AppConfig::INSTAGRAM_HANDLE) ?>)</span>
+        </a>
+    </div>
 </div>
 
 <!-- ALUR & KETENTUAN PEMESANAN PELANGGAN -->
