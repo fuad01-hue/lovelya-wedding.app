@@ -63,12 +63,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors) && $pdo instanceof PDO) {
         try {
-            // Deteksi tabel pengguna (skema utama) atau users (fallback)
+            // Deteksi tabel pengguna (skema lovelya_wedding.sql) atau users tanpa placeholder pada SHOW TABLES
+            $existingTables = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
             $tableName = null;
             foreach (['pengguna', 'users'] as $candidateTable) {
-                $tblCheck = $pdo->prepare("SHOW TABLES LIKE ?");
-                $tblCheck->execute([$candidateTable]);
-                if ($tblCheck->fetchColumn()) {
+                if (in_array($candidateTable, $existingTables, true)) {
                     $tableName = $candidateTable;
                     break;
                 }
@@ -81,62 +80,85 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $colsStmt = $pdo->query("DESCRIBE `{$tableName}`");
             $columns = $colsStmt->fetchAll(PDO::FETCH_ASSOC);
 
-            $colNames = [];
+            $colMap = [];
             $roleCol = null;
             $roleType = '';
             foreach ($columns as $col) {
                 $field = $col['Field'];
-                $colNames[] = $field;
+                $colMap[$field] = $col;
                 if (in_array($field, ['peran', 'role'], true)) {
                     $roleCol = $field;
                     $roleType = strtolower($col['Type']);
                 }
             }
 
-            if ($roleCol !== null && strpos($roleType, 'enum(') === 0 && strpos($roleType, 'pelanggan') === false && strpos($roleType, 'customer') === false) {
-                $pdo->exec("ALTER TABLE `{$tableName}` MODIFY `{$roleCol}` VARCHAR(50) NOT NULL DEFAULT 'Pelanggan'");
+            if ($roleCol !== null && strpos($roleType, 'enum(') === 0 && strpos($roleType, "'customer'") === false) {
+                $pdo->exec("ALTER TABLE `{$tableName}` MODIFY `{$roleCol}` VARCHAR(50) NOT NULL DEFAULT 'customer'");
             }
 
-            $cekStmt = $pdo->prepare("SELECT COUNT(*) FROM `{$tableName}` WHERE LOWER(username) = LOWER(:username)");
-            $cekStmt->execute([':username' => $nama]);
+            $cekStmt = $pdo->prepare("SELECT COUNT(*) FROM `{$tableName}` WHERE LOWER(username) = LOWER(?)");
+            $cekStmt->execute([$nama]);
             if ((int)$cekStmt->fetchColumn() > 0) {
                 $errors[] = 'Nama lengkap tersebut sudah terdaftar. Silakan masuk atau tambahkan nama belakang Anda.';
             } else {
+                $colNames = array_keys($colMap);
                 $nameCol = in_array('nama_lengkap', $colNames, true) ? 'nama_lengkap' : (in_array('nama', $colNames, true) ? 'nama' : 'username');
                 $passCol = in_array('password_hash', $colNames, true) ? 'password_hash' : 'password';
+                $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
 
-                $insertFields = [$nameCol, 'username', $passCol];
-                $insertParams = [
-                    ':nama'     => $nama,
-                    ':username' => $nama,
-                    ':password' => password_hash($password, PASSWORD_BCRYPT),
+                $rowData = [
+                    $nameCol  => $nama,
+                    'username' => $nama,
+                    $passCol  => $hashedPassword,
                 ];
 
                 if ($roleCol !== null) {
-                    $insertFields[] = $roleCol;
-                    $insertParams[':role'] = ($tableName === 'pengguna') ? 'Pelanggan' : 'customer';
+                    $rowData[$roleCol] = 'customer';
                 }
 
                 foreach (['no_hp', 'no_telepon', 'telepon', 'phone', 'whatsapp'] as $phoneCandidate) {
-                    if ($no_hp !== '' && in_array($phoneCandidate, $colNames, true)) {
-                        $insertFields[] = $phoneCandidate;
-                        $insertParams[':phone'] = $no_hp;
+                    if (in_array($phoneCandidate, $colNames, true)) {
+                        $rowData[$phoneCandidate] = $no_hp;
                         break;
                     }
                 }
 
                 if (in_array('status_aktif', $colNames, true)) {
-                    $insertFields[] = 'status_aktif';
-                    $insertParams[':status_aktif'] = 1;
+                    $rowData['status_aktif'] = 1;
                 } elseif (in_array('status', $colNames, true)) {
-                    $insertFields[] = 'status';
-                    $insertParams[':status'] = 'aktif';
+                    $rowData['status'] = 'aktif';
                 } elseif (in_array('is_active', $colNames, true)) {
-                    $insertFields[] = 'is_active';
-                    $insertParams[':is_active'] = 1;
+                    $rowData['is_active'] = 1;
                 }
 
-                $placeholders = array_keys($insertParams);
+                // Pastikan seluruh kolom NOT NULL tanpa default terisi nilai aman
+                foreach ($colMap as $field => $meta) {
+                    if (array_key_exists($field, $rowData)) {
+                        continue;
+                    }
+                    $isAutoInc = stripos((string)($meta['Extra'] ?? ''), 'auto_increment') !== false;
+                    $isNotNull = ($meta['Null'] ?? '') === 'NO';
+                    $hasDefault = $meta['Default'] !== null;
+                    if ($isAutoInc || !$isNotNull || $hasDefault) {
+                        continue;
+                    }
+
+                    $type = strtolower((string)($meta['Type'] ?? ''));
+                    if ($field === 'email') {
+                        $rowData[$field] = '';
+                    } elseif (preg_match('/^(tinyint|smallint|mediumint|int|bigint|decimal|float|double)/', $type)) {
+                        $rowData[$field] = 0;
+                    } elseif ($type === 'date') {
+                        $rowData[$field] = date('Y-m-d');
+                    } elseif (in_array($type, ['datetime', 'timestamp'], true)) {
+                        $rowData[$field] = date('Y-m-d H:i:s');
+                    } else {
+                        $rowData[$field] = '';
+                    }
+                }
+
+                $insertFields = array_map(static fn(string $col): string => "`{$col}`", array_keys($rowData));
+                $placeholders = array_fill(0, count($rowData), '?');
                 $sql = sprintf(
                     "INSERT INTO `%s` (%s) VALUES (%s)",
                     $tableName,
@@ -145,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
 
                 $insStmt = $pdo->prepare($sql);
-                $insStmt->execute($insertParams);
+                $insStmt->execute(array_values($rowData));
 
                 $registeredName = $nama;
                 $success = 'Akun pelanggan berhasil dibuat! Silakan masuk menggunakan Nama Lengkap Anda.';

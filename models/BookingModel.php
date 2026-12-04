@@ -142,6 +142,14 @@ class BookingModel {
         return $this->db->query($sql)->fetchAll();
     }
 
+    public function getJadwalTerisiPublik(): array {
+        $sql = "SELECT tanggal_acara, slot_waktu, status_pesanan
+                FROM pesanan_jadwal
+                WHERE status_pesanan != 'Dibatalkan' AND tanggal_acara >= CURDATE()
+                ORDER BY tanggal_acara ASC, slot_waktu ASC";
+        return $this->db->query($sql)->fetchAll();
+    }
+
     public function getPesananById(int $id): ?array {
         $sql = "SELECT p.*, k.nama_klien, k.no_telepon, k.alamat AS alamat_klien, pk.nama_paket, pk.deskripsi AS deskripsi_paket,
                        COALESCE((SELECT SUM(nominal) FROM pembayaran pb WHERE pb.id_pesanan = p.id_pesanan), 0) AS total_terbayar,

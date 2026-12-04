@@ -4,6 +4,7 @@
  * Lovelya Wedding (Arsitektur 3 Lapis: Presentation -> Business Logic -> Data Access)
  */
 require_once __DIR__ . '/config/Security.php';
+require_once __DIR__ . '/config/AppConfig.php';
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/BookingController.php';
 require_once __DIR__ . '/controllers/PaymentController.php';
@@ -23,11 +24,28 @@ switch ($page) {
         break;
     case 'dashboard':
         Security::requireLogin();
-        $reportModel = new ReportModel();
-        $bookingModel = new BookingModel();
-        $ringkasan = $reportModel->getRingkasanDashboard();
-        $jadwalSemua = $bookingModel->getAllPesanan();
-        require __DIR__ . '/views/dashboard/index.php';
+        $userRole = $_SESSION['user']['peran'] ?? '';
+        if (in_array($userRole, ['customer', 'Pelanggan'], true)) {
+            $masterModel = new MasterModel();
+            $bookingModel = new BookingModel();
+            $paketList = $masterModel->getAllPaket();
+            $jadwalTerisi = $bookingModel->getJadwalTerisiPublik();
+            $rekomendasiSlot = $_SESSION['rekomendasi_slot'] ?? [];
+            unset($_SESSION['rekomendasi_slot']);
+            $customerBookingSuccess = $_SESSION['customer_booking_success'] ?? null;
+            unset($_SESSION['customer_booking_success']);
+            require __DIR__ . '/views/dashboard/customer.php';
+        } else {
+            $reportModel = new ReportModel();
+            $bookingModel = new BookingModel();
+            $ringkasan = $reportModel->getRingkasanDashboard();
+            $jadwalSemua = $bookingModel->getAllPesanan();
+            require __DIR__ . '/views/dashboard/index.php';
+        }
+        break;
+
+    case 'customer_pesan_simpan':
+        (new BookingController())->simpanCustomer();
         break;
 
     case 'pesanan':

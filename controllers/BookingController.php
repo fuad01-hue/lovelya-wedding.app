@@ -164,4 +164,79 @@ class BookingController {
         $jadwalList = $this->bookingModel->getJadwalByUser($idUser);
         require __DIR__ . '/../views/booking/jadwal_tim.php';
     }
+
+    public function simpanCustomer(): void {
+        Security::requireRole(['customer', 'Pelanggan']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?page=dashboard');
+            exit;
+        }
+        Security::verifyCsrf();
+
+        $idPaket = (int)($_POST['id_paket'] ?? 0);
+        $tanggal = trim($_POST['tanggal_acara'] ?? '');
+        $slot = trim($_POST['slot_waktu'] ?? '');
+        $lokasi = trim($_POST['lokasi_acara'] ?? '');
+        $noWa = preg_replace('/[^0-9]/', '', $_POST['no_telepon'] ?? '');
+        $catatan = trim($_POST['catatan_dekorasi'] ?? '');
+
+        if ($noWa !== '' && strpos($noWa, '0') === 0) {
+            $noWa = '62' . substr($noWa, 1);
+        }
+
+        if ($idPaket <= 0 || $tanggal === '' || $slot === '' || $lokasi === '' || $noWa === '') {
+            Security::setFlash('danger', 'Harap lengkapi Paket, Tanggal Acara, Slot Waktu, Lokasi, dan Nomor WhatsApp.');
+            header('Location: index.php?page=dashboard#form-pemesanan');
+            exit;
+        }
+
+        if ($this->bookingModel->cekBentrokJadwal($tanggal, $slot)) {
+            $_SESSION['rekomendasi_slot'] = $this->bookingModel->getRekomendasiAlternatif($tanggal);
+            Security::setFlash('danger', "Maaf, tanggal {$tanggal} pada slot {$slot} sudah terisi. Silakan pilih salah satu rekomendasi jadwal kosong di bawah.");
+            header('Location: index.php?page=dashboard#form-pemesanan');
+            exit;
+        }
+
+        $paket = $this->masterModel->getPaketById($idPaket);
+        if (!$paket) {
+            Security::setFlash('danger', 'Paket layanan yang dipilih tidak ditemukan.');
+            header('Location: index.php?page=dashboard#form-pemesanan');
+            exit;
+        }
+
+        try {
+            $namaPelanggan = $_SESSION['user']['nama_lengkap'] ?? $_SESSION['user']['username'] ?? 'Pelanggan';
+            $idKlien = $this->masterModel->findOrCreateKlien($namaPelanggan, $noWa, $lokasi);
+
+            $newId = $this->bookingModel->simpanPesanan([
+                'id_klien' => $idKlien,
+                'id_paket' => $idPaket,
+                'tanggal_acara' => $tanggal,
+                'slot_waktu' => $slot,
+                'lokasi_acara' => $lokasi,
+                'catatan_dekorasi' => $catatan,
+                'total_tagihan' => (float)$paket['harga']
+            ]);
+
+            $_SESSION['customer_booking_success'] = [
+                'id_pesanan' => $newId,
+                'nama_pelanggan' => $namaPelanggan,
+                'nama_paket' => $paket['nama_paket'],
+                'harga' => (float)$paket['harga'],
+                'tanggal_acara' => $tanggal,
+                'slot_waktu' => $slot,
+                'lokasi_acara' => $lokasi,
+                'no_telepon' => $noWa,
+                'catatan_dekorasi' => $catatan
+            ];
+
+            Security::setFlash('success', 'Pesanan Anda berhasil disimpan! Silakan lanjutkan konfirmasi ke WhatsApp Admin.');
+            header('Location: index.php?page=dashboard#konfirmasi-pesanan');
+            exit;
+        } catch (Throwable $e) {
+            Security::setFlash('danger', $e->getMessage());
+            header('Location: index.php?page=dashboard#form-pemesanan');
+            exit;
+        }
+    }
 }

@@ -17,6 +17,22 @@ class MasterModel {
         return $stmt->execute([$nama, $telp, $alamat]);
     }
 
+    public function findOrCreateKlien(string $nama, string $telp, string $alamat): int {
+        $stmt = $this->db->prepare('SELECT id_klien FROM klien WHERE LOWER(nama_klien) = LOWER(?) LIMIT 1');
+        $stmt->execute([$nama]);
+        $existingId = $stmt->fetchColumn();
+        if ($existingId) {
+            if ($telp !== '') {
+                $upd = $this->db->prepare('UPDATE klien SET no_telepon = ?, alamat = ? WHERE id_klien = ?');
+                $upd->execute([$telp, $alamat, (int)$existingId]);
+            }
+            return (int)$existingId;
+        }
+        $ins = $this->db->prepare('INSERT INTO klien (nama_klien, no_telepon, alamat) VALUES (?, ?, ?)');
+        $ins->execute([$nama, $telp, $alamat]);
+        return (int)$this->db->lastInsertId();
+    }
+
     public function getAllPaket(): array {
         return $this->db->query('SELECT * FROM paket_layanan ORDER BY harga ASC')->fetchAll();
     }
