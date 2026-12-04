@@ -107,6 +107,7 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
     <!-- MAIN WORKSPACE -->
     <div class="atelier-main">
         <header class="atelier-topbar no-print">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
             <div class="topbar-breadcrumb">
                 <span>Lovelya Wedding</span>
                 <span>/</span>
