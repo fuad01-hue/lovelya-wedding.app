@@ -1,36 +1,31 @@
 ﻿document.addEventListener("DOMContentLoaded", function () {
-    const logoUrl = "/assets/img/logo.svg?v=6";
+    const logoUrl = "/assets/img/logo.svg?v=8";
 
-    // Pasang favicon jika belum ada di <head>
-    if (!document.querySelector('link[rel="icon"]')) {
-        const iconLink = document.createElement("link");
+    // Pasang favicon LW di tab browser
+    let iconLink = document.querySelector('link[rel="icon"]');
+    if (!iconLink) {
+        iconLink = document.createElement("link");
         iconLink.rel = "icon";
         iconLink.type = "image/svg+xml";
-        iconLink.href = logoUrl;
         document.head.appendChild(iconLink);
     }
+    iconLink.href = logoUrl;
 
     const sidebar = document.querySelector(".sidebar, #sidebar, aside");
+    if (!sidebar) {
+        // Pada halaman login/register, hapus logo tambahan jika sempat tersisip sebelumnya
+        const dupLogo = document.querySelector(".lovelya-login-logo");
+        if (dupLogo) dupLogo.remove();
+        return;
+    }
+
     const topbar = document.querySelector(".topbar, .top-header, header, nav.navbar, .main-content > div:first-child, main > div:first-child");
 
-    // Sisipkan logo kecil di topbar jika belum ada
     if (topbar && !topbar.querySelector(".lovelya-brand-logo")) {
         const brandBadge = document.createElement("span");
         brandBadge.className = "lovelya-brand-logo";
-        brandBadge.innerHTML = '<img src="' + logoUrl + '" alt="Lovelya Wedding" class="lovelya-logo-img">';
+        brandBadge.innerHTML = '<img src="' + logoUrl + '" alt="LW" class="lovelya-logo-img">';
         topbar.insertBefore(brandBadge, topbar.firstChild);
-    }
-
-    // Sisipkan logo di bagian atas form/panel login jika halaman tidak memiliki sidebar
-    if (!sidebar) {
-        const loginTarget = document.querySelector(".login-card, .auth-card, .login-right, .auth-right, .form-panel, form");
-        if (loginTarget && !document.querySelector(".lovelya-login-logo")) {
-            const loginLogoWrap = document.createElement("div");
-            loginLogoWrap.className = "lovelya-login-logo";
-            loginLogoWrap.innerHTML = '<img src="' + logoUrl + '" alt="Lovelya Wedding Logo" class="lovelya-logo-img lovelya-logo-lg"><span>Lovelya Wedding</span>';
-            loginTarget.insertBefore(loginLogoWrap, loginTarget.firstChild);
-        }
-        return;
     }
 
     const oldFab = document.getElementById("mobileMenuFab");

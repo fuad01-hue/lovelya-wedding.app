@@ -40,10 +40,10 @@
     <!-- Right Clean Authentication Form -->
     <div class="login-form-pane">
         <div class="login-box">
-            <div class="page-kicker">Otorisasi Staf Internal</div>
-            <h2 class="font-serif-display" style="font-size: 34px; font-weight: 600; margin-bottom: 6px;">Masuk ke Workspace</h2>
+            <div class="page-kicker">PORTAL AKSES LOVELYA WEDDING</div>
+            <h2 class="font-serif-display" style="font-size: 34px; font-weight: 600; margin-bottom: 6px;">Masuk ke Akun Anda</h2>
             <p style="color: var(--ink-secondary); font-size: 13.5px; margin-bottom: 26px;">
-                Gunakan kredensial akun Anda sesuai peran (Owner, Admin, atau Tim Lapangan).
+                Gunakan kredensial Pelanggan atau Staf Internal (Owner, Admin, Tim Lapangan) untuk melanjutkan.
             </p>
 
             <form method="POST" action="index.php?page=login" id="loginForm">
@@ -59,24 +59,18 @@
                 <button type="submit" class="btn-atelier-primary w-100 py-2">Masuk ke Sistem</button>
             </form>
 
-            <div class="mt-4 pt-3" style="border-top: 1px solid var(--border-hairline);">
-                <div style="font-size: 11.5px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">
-                    Isi Cepat Akun Demo (Sandi: <code class="font-mono-code">password</code>)
+                <div class="register-cta">
+                    <div class="register-divider"><span>Pelanggan Baru?</span></div>
+                    <p class="register-hint">Belum punya akun untuk memesan paket pernikahan?</p>
+                    <a href="register.php" class="btn-register-outline">Daftar Akun Pelanggan Baru &rarr;</a>
                 </div>
-                <div class="d-flex flex-wrap gap-2">
-                    <button type="button" class="demo-pill-btn" onclick="fillDemo('owner')">Owner (Zulfikar)</button>
-                    <button type="button" class="demo-pill-btn" onclick="fillDemo('admin')">Admin</button>
-                    <button type="button" class="demo-pill-btn" onclick="fillDemo('mua_rina')">MUA (Rina)</button>
-                    <button type="button" class="demo-pill-btn" onclick="fillDemo('dekor_andi')">Dekorasi (Andi)</button>
-                </div>
-            </div>
+
+            
         </div>
     </div>
 </div>
 <script>
-function fillDemo(user) {
-    document.getElementById('usernameInput').value = user;
-    document.getElementById('passwordInput').value = 'password';
-}
+
 </script>
 <?php require __DIR__ . '/../layout/footer.php'; ?>
+
