@@ -1,5 +1,5 @@
 /* =========================================================
-   LOVELYA WEDDING — SIDEBAR LIPAT SAMPING & TOP NAV MOBILE
+   LOVELYA WEDDING — SIDEBAR LIPAT SAMPING & RESPONSIVE UI
    ========================================================= */
 *, *::before, *::after {
     box-sizing: border-box;
@@ -46,14 +46,14 @@ html, body {
     justify-content: center;
     background: rgba(255, 255, 255, 0.08);
     color: #e6dfd5;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 8px;
     width: 30px;
     height: 30px;
     font-size: 14px;
+    line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
-    margin-left: auto;
     transition: all 0.2s ease;
 }
 
@@ -62,31 +62,42 @@ html, body {
     color: #f3e5ab;
 }
 
-/* Transisi Halus */
+/* Transisi Halus Shell, Sidebar, dan Main */
 [data-lw-shell] {
-    transition: grid-template-columns 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 100%;
+    max-width: 100%;
 }
 
 [data-lw-sidebar] {
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
                 width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                min-width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
                 opacity 0.2s ease;
 }
 
 [data-lw-main] {
     min-width: 0;
-    transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-                width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    flex: 1 1 auto;
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Tabel Responsif: selalu scroll horizontal di dalam container tanpa merusak lebar 100% di desktop */
+.table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive > table {
+    width: 100%;
+    margin-bottom: 0;
 }
 
 /* =========================================================
    MODE DESKTOP (> 860px): SIDEBAR BISA DILIPAT KE SAMPING
    ========================================================= */
 @media (min-width: 861px) {
-    body.lw-sidebar-collapsed [data-lw-shell] {
-        grid-template-columns: 0px minmax(0, 1fr) !important;
-    }
-
     body.lw-sidebar-collapsed [data-lw-sidebar] {
         transform: translateX(-105%) !important;
         width: 0 !important;
@@ -104,6 +115,7 @@ html, body {
         margin-left: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
+        flex: 1 1 100% !important;
     }
 
     #lwMobileTopNav,
@@ -112,20 +124,8 @@ html, body {
     }
 }
 
-/* Semua Tabel Otomatis Bisa Digeser Horizontal dengan Halus */
-.table-responsive,
-.card-body > table,
-table.table,
-table {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
 /* =========================================================
-   MODE HP & TABLET (<= 860px): MENU DI ATAS + DRAWER SAMPING
+   MODE HP & TABLET (<= 860px): TOPBAR, NAV HORIZONTAL & DRAWER
    ========================================================= */
 @media (max-width: 860px) {
     #lwMobileBackdrop {
@@ -141,14 +141,14 @@ table {
         display: block;
     }
 
-    /* Sidebar disembunyikan ke samping kiri secara default di HP */
+    /* Sidebar sebagai Slide-in Drawer di HP */
     [data-lw-sidebar] {
         position: fixed !important;
         top: 0 !important;
         left: 0 !important;
         transform: translateX(-105%) !important;
         width: 275px !important;
-        max-width: 82vw !important;
+        max-width: 84vw !important;
         height: 100dvh !important;
         max-height: 100dvh !important;
         z-index: 1060 !important;
@@ -172,58 +172,64 @@ table {
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
-        padding: 0 0 2rem 0 !important;
     }
 
-    /* Bar Navigasi Atas */
+    /* Topbar Sticky di HP */
     [data-lw-topbar] {
         position: sticky !important;
         top: 0 !important;
         z-index: 1045 !important;
+        height: auto !important;
+        min-height: 54px !important;
         background: #faf6f2 !important;
         border-bottom: 1px solid #e6dfd5 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        flex-wrap: nowrap !important;
+        padding: 0.55rem 0.9rem !important;
         gap: 0.5rem !important;
-        width: 100% !important;
-        padding: 0.6rem 0.85rem !important;
     }
 
-    [data-lw-topbar] > div:first-child {
-        display: flex !important;
-        align-items: center !important;
+    .topbar-left {
         gap: 0.5rem !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+    }
+
+    .topbar-breadcrumb {
         min-width: 0 !important;
         overflow: hidden !important;
     }
 
-    [data-lw-topbar] > div:first-child span,
-    [data-lw-topbar] > div:first-child a {
+    .topbar-breadcrumb strong {
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
-        font-size: 0.83rem !important;
+        font-size: 0.84rem !important;
     }
 
-    [data-lw-topbar] > div:last-child {
-        display: flex !important;
-        align-items: center !important;
-        gap: 0.35rem !important;
+    .topbar-brand-label,
+    .topbar-sep,
+    .topbar-date {
+        display: none !important;
+    }
+
+    .topbar-meta {
         flex-shrink: 0 !important;
-        font-size: 0.75rem !important;
+        gap: 0.35rem !important;
     }
 
-    /* Bilah Menu Horizontal di Bagian Atas (Khusus HP) */
+    .session-pill {
+        font-size: 0.72rem !important;
+        padding: 3px 8px !important;
+    }
+
+    /* Bilah Menu Horizontal di Atas (Khusus HP) */
     #lwMobileTopNav {
         display: flex !important;
         align-items: center !important;
         gap: 0.45rem !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
-        background: #1c211d !important;
-        padding: 0.55rem 0.85rem !important;
+        background: #191f1c !important;
+        padding: 0.55rem 0.9rem !important;
         width: 100% !important;
         scrollbar-width: none !important;
     }
@@ -236,19 +242,19 @@ table {
         display: inline-flex !important;
         align-items: center !important;
         white-space: nowrap !important;
-        padding: 0.42rem 0.8rem !important;
+        padding: 0.42rem 0.85rem !important;
         border-radius: 999px !important;
         font-size: 0.8rem !important;
         font-weight: 600 !important;
         text-decoration: none !important;
         color: #dfd8ce !important;
         background: rgba(255, 255, 255, 0.08) !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
         flex-shrink: 0 !important;
     }
 
     #lwMobileTopNav a.lw-top-active {
-        background: #9e472a !important;
+        background: #9b4631 !important;
         color: #ffffff !important;
         border-color: #c86d51 !important;
     }
@@ -259,90 +265,106 @@ table {
         border-color: rgba(220, 53, 69, 0.35) !important;
     }
 
-    /* Padding Konten Utama di Bawah Topbar */
-    [data-lw-main] > *:not([data-lw-topbar]):not(#lwMobileTopNav) {
-        margin-left: 0.85rem !important;
-        margin-right: 0.85rem !important;
-        max-width: calc(100% - 1.7rem) !important;
+    /* Konten Utama di HP */
+    .atelier-content {
+        padding: 1rem 0.9rem 2.25rem !important;
+        width: 100% !important;
+        max-width: 100% !important;
     }
 
-    .page-header,
-    .section-header,
-    .d-flex.justify-content-between {
-        display: flex !important;
+    .page-header {
         flex-direction: column !important;
         align-items: flex-start !important;
-        gap: 0.65rem !important;
-        width: 100% !important;
+        gap: 0.75rem !important;
+        margin-bottom: 1.15rem !important;
+        padding-bottom: 0.9rem !important;
     }
 
     .page-header > a,
-    .page-header > button,
-    .d-flex.justify-content-between > a,
-    .d-flex.justify-content-between > button {
+    .page-header > button {
         width: 100% !important;
-        text-align: center !important;
         justify-content: center !important;
     }
 
-    h1, .h1 {
-        font-size: 1.38rem !important;
-        line-height: 1.25 !important;
+    .page-title {
+        font-size: 1.5rem !important;
     }
 
-    /* Grid Kartu KPI menjadi 2 Kolom Rapi */
-    .stats-grid,
-    .kpi-grid,
-    .summary-grid,
-    .metrics-grid,
-    .stat-cards,
-    .grid-cols-4,
-    .grid-cols-3,
-    .row {
-        display: grid !important;
+    /* Ledger Strip (4 Kartu KPI) menjadi 2 Kolom Rapi di HP */
+    .ledger-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        width: 100% !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        gap: 0.65rem !important;
+        margin-bottom: 1.15rem !important;
     }
 
-    .stats-grid > *,
-    .kpi-grid > *,
-    .summary-grid > *,
-    .metrics-grid > *,
-    .stat-cards > *,
-    .grid-cols-4 > *,
-    .grid-cols-3 > *,
-    .row > * {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        margin: 0 !important;
+    .ledger-cell {
+        padding: 0.95rem 1rem !important;
+        border-bottom: 1px solid var(--border-hairline);
     }
 
+    .ledger-cell:nth-child(2n) {
+        border-right: none !important;
+    }
+
+    .ledger-cell:nth-last-child(-n+2) {
+        border-bottom: none !important;
+    }
+
+    .ledger-value {
+        font-size: 1.3rem !important;
+        word-break: break-word;
+    }
+
+    /* Panel & Header Panel */
+    .atelier-panel {
+        padding: 1rem !important;
+        margin-bottom: 1rem !important;
+    }
+
+    .panel-header {
+        flex-wrap: wrap !important;
+        gap: 0.5rem !important;
+        margin-bottom: 0.85rem !important;
+    }
+
+    .panel-title {
+        font-size: 1.15rem !important;
+    }
+
+    /* Form Controls 16px agar iOS/Android tidak auto-zoom */
+    .form-control-atelier,
+    .form-select-atelier,
     input.form-control,
-    input[type="text"],
-    input[type="password"],
-    input[type="date"],
-    input[type="time"],
-    input[type="number"],
-    input[type="tel"],
     select.form-select,
-    select,
-    textarea.form-control,
-    textarea {
-        width: 100% !important;
-        max-width: 100% !important;
+    textarea.form-control {
         font-size: 16px !important;
+        max-width: 100% !important;
     }
 
-    table th,
-    table td {
-        font-size: 0.83rem !important;
+    /* Tabel di HP */
+    .table-atelier th,
+    .table-atelier td {
+        font-size: 0.82rem !important;
         padding: 0.6rem 0.7rem !important;
         white-space: nowrap !important;
+    }
+
+    /* Kuitansi di HP */
+    .kuitansi-paper {
+        padding: 1.25rem 1rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .ledger-strip {
+        grid-template-columns: 1fr !important;
+    }
+
+    .ledger-cell {
+        border-right: none !important;
+        border-bottom: 1px solid var(--border-hairline) !important;
+    }
+
+    .ledger-cell:last-child {
+        border-bottom: none !important;
     }
 }

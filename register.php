@@ -1,27 +1,15 @@
 <?php
-ob_start();
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/config/Security.php';
+require_once __DIR__ . '/config/Database.php';
+
+Security::initSession();
 
 if (isset($_SESSION['user_id']) || isset($_SESSION['user'])) {
-    header('Location: index.php');
+    header('Location: index.php?page=dashboard');
     exit;
 }
 
-require_once __DIR__ . '/config/Database.php';
-
-$pdo = null;
-if (isset($conn) && $conn instanceof PDO) {
-    $pdo = $conn;
-} elseif (class_exists('Database')) {
-    $db = new Database();
-    if (method_exists($db, 'getConnection')) {
-        $pdo = $db->getConnection();
-    } elseif (method_exists($db, 'connect')) {
-        $pdo = $db->connect();
-    }
-}
+$pdo = Database::getConnection();
 
 $errors = [];
 $success = '';
@@ -65,9 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Kata sandi minimal 6 karakter.';
     }
 
-    if ($no_hp === '') {
-        $errors[] = 'Nomor WhatsApp aktif wajib diisi.';
-    } elseif (strlen($no_hp) < 10) {
+    if ($no_hp !== '' && strlen($no_hp) < 10) {
         $errors[] = 'Nomor WhatsApp tidak valid.';
     }
 
@@ -77,62 +63,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors) && $pdo instanceof PDO) {
         try {
-            $colsStmt = $pdo->query("DESCRIBE users");
+            // Deteksi tabel pengguna (skema utama) atau users (fallback)
+            $tableName = null;
+            foreach (['pengguna', 'users'] as $candidateTable) {
+                $tblCheck = $pdo->prepare("SHOW TABLES LIKE ?");
+                $tblCheck->execute([$candidateTable]);
+                if ($tblCheck->fetchColumn()) {
+                    $tableName = $candidateTable;
+                    break;
+                }
+            }
+
+            if ($tableName === null) {
+                throw new RuntimeException('Tabel akun pengguna belum tersedia di database.');
+            }
+
+            $colsStmt = $pdo->query("DESCRIBE `{$tableName}`");
             $columns = $colsStmt->fetchAll(PDO::FETCH_ASSOC);
 
             $colNames = [];
+            $roleCol = null;
             $roleType = '';
             foreach ($columns as $col) {
                 $field = $col['Field'];
                 $colNames[] = $field;
-                if ($field === 'role') {
+                if (in_array($field, ['peran', 'role'], true)) {
+                    $roleCol = $field;
                     $roleType = strtolower($col['Type']);
                 }
             }
 
-            if ($roleType !== '' && strpos($roleType, 'enum(') === 0 && strpos($roleType, 'customer') === false) {
-                $pdo->exec("ALTER TABLE users MODIFY role VARCHAR(50) NOT NULL DEFAULT 'customer'");
+            if ($roleCol !== null && strpos($roleType, 'enum(') === 0 && strpos($roleType, 'pelanggan') === false && strpos($roleType, 'customer') === false) {
+                $pdo->exec("ALTER TABLE `{$tableName}` MODIFY `{$roleCol}` VARCHAR(50) NOT NULL DEFAULT 'Pelanggan'");
             }
 
-            $cekStmt = $pdo->prepare("SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER(:username)");
+            $cekStmt = $pdo->prepare("SELECT COUNT(*) FROM `{$tableName}` WHERE LOWER(username) = LOWER(:username)");
             $cekStmt->execute([':username' => $nama]);
             if ((int)$cekStmt->fetchColumn() > 0) {
                 $errors[] = 'Nama lengkap tersebut sudah terdaftar. Silakan masuk atau tambahkan nama belakang Anda.';
             } else {
-                $nameCol = 'nama';
-                foreach (['nama_lengkap', 'nama', 'full_name', 'name'] as $candidate) {
-                    if (in_array($candidate, $colNames, true)) {
-                        $nameCol = $candidate;
-                        break;
-                    }
-                }
+                $nameCol = in_array('nama_lengkap', $colNames, true) ? 'nama_lengkap' : (in_array('nama', $colNames, true) ? 'nama' : 'username');
+                $passCol = in_array('password_hash', $colNames, true) ? 'password_hash' : 'password';
 
-                $phoneCol = null;
-                foreach (['no_hp', 'no_telepon', 'telepon', 'phone', 'whatsapp'] as $candidate) {
-                    if (in_array($candidate, $colNames, true)) {
-                        $phoneCol = $candidate;
-                        break;
-                    }
-                }
-
-                $insertFields = [$nameCol, 'username', 'password'];
+                $insertFields = [$nameCol, 'username', $passCol];
                 $insertParams = [
                     ':nama'     => $nama,
                     ':username' => $nama,
-                    ':password' => password_hash($password, PASSWORD_DEFAULT),
+                    ':password' => password_hash($password, PASSWORD_BCRYPT),
                 ];
 
-                if (in_array('role', $colNames, true)) {
-                    $insertFields[] = 'role';
-                    $insertParams[':role'] = 'customer';
+                if ($roleCol !== null) {
+                    $insertFields[] = $roleCol;
+                    $insertParams[':role'] = ($tableName === 'pengguna') ? 'Pelanggan' : 'customer';
                 }
 
-                if ($phoneCol !== null) {
-                    $insertFields[] = $phoneCol;
-                    $insertParams[':phone'] = $no_hp;
+                foreach (['no_hp', 'no_telepon', 'telepon', 'phone', 'whatsapp'] as $phoneCandidate) {
+                    if ($no_hp !== '' && in_array($phoneCandidate, $colNames, true)) {
+                        $insertFields[] = $phoneCandidate;
+                        $insertParams[':phone'] = $no_hp;
+                        break;
+                    }
                 }
 
-                if (in_array('status', $colNames, true)) {
+                if (in_array('status_aktif', $colNames, true)) {
+                    $insertFields[] = 'status_aktif';
+                    $insertParams[':status_aktif'] = 1;
+                } elseif (in_array('status', $colNames, true)) {
                     $insertFields[] = 'status';
                     $insertParams[':status'] = 'aktif';
                 } elseif (in_array('is_active', $colNames, true)) {
@@ -142,7 +138,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $placeholders = array_keys($insertParams);
                 $sql = sprintf(
-                    "INSERT INTO users (%s) VALUES (%s)",
+                    "INSERT INTO `%s` (%s) VALUES (%s)",
+                    $tableName,
                     implode(', ', $insertFields),
                     implode(', ', $placeholders)
                 );
@@ -172,9 +169,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Akun Pelanggan — Lovelya Wedding</title>
-    <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg?v=10">
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg?v=13">
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -188,6 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background-color: #faf6f2;
             color: #261f1c;
             overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
         }
         .page-grid {
             display: flex;
@@ -262,14 +260,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         /* Panel Kanan: Topbar + Form Bersih */
         .right-panel {
             flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            padding: 1.4rem 2.5rem 2.5rem 2.5rem;
+            padding: 1.4rem 2.5rem 2.5rem;
         }
         .top-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 0.75rem;
             width: 100%;
             margin-bottom: 1.5rem;
         }
@@ -292,7 +292,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: #5e544c;
         }
         .top-login-hint a {
-            color: #b8564b;
+            color: #9e472a;
             font-weight: 700;
             text-decoration: none;
             margin-left: 3px;
@@ -310,36 +310,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .form-wrapper {
             width: 100%;
             max-width: 440px;
+            background: #ffffff;
+            border: 1px solid #e7ddd1;
+            border-radius: 18px;
+            padding: 2rem 1.85rem;
+            box-shadow: 0 16px 38px rgba(28, 33, 29, 0.06);
         }
         .form-wrapper h1 {
             font-family: Georgia, 'Times New Roman', serif;
-            font-size: 1.95rem;
+            font-size: 1.9rem;
             font-weight: 400;
             color: #231c18;
             margin: 0 0 0.4rem 0;
         }
         .form-subtitle {
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             color: #6e645c;
             line-height: 1.5;
-            margin: 0 0 1.35rem 0;
+            margin: 0 0 1.25rem 0;
         }
 
-        /* Segmented Tab Toggle (Pernikahan / Acara lain) */
+        /* Segmented Tab Toggle */
         .segmented-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
             background: #efe7df;
             padding: 4px;
             border-radius: 12px;
-            margin-bottom: 1.25rem;
+            margin-bottom: 1.2rem;
         }
         .tab-btn {
             border: none;
             background: transparent;
-            padding: 0.62rem 0.75rem;
+            padding: 0.58rem 0.75rem;
             border-radius: 9px;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 600;
             color: #6b6057;
             cursor: pointer;
@@ -413,8 +418,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .field input[type="tel"] {
             width: 100%;
             padding: 0.78rem 0.95rem;
-            border: 1px solid #e3dad0;
-            border-radius: 12px;
+            border: 1px solid #dcd2c6;
+            border-radius: 11px;
             background: #ffffff;
             font-size: 16px;
             color: #231c18;
@@ -425,8 +430,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .field input:focus {
             outline: none;
-            border-color: #c4665c;
-            box-shadow: 0 0 0 3px rgba(196, 102, 92, 0.14);
+            border-color: #9e472a;
+            box-shadow: 0 0 0 3px rgba(158, 71, 42, 0.13);
         }
         .field-helper {
             display: block;
@@ -444,17 +449,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .pw-toggle {
             position: absolute;
-            right: 12px;
+            right: 10px;
             top: 50%;
             transform: translateY(-50%);
             background: transparent;
             border: none;
             color: #8c8075;
             cursor: pointer;
-            padding: 4px;
+            padding: 6px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            border-radius: 6px;
         }
         .pw-toggle:hover {
             color: #332a25;
@@ -481,30 +487,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .terms-row input[type="checkbox"] {
             width: 16px;
             height: 16px;
-            accent-color: #b8564b;
+            accent-color: #9e472a;
             cursor: pointer;
             flex-shrink: 0;
         }
         .terms-row span.accent-text {
-            color: #b8564b;
+            color: #9e472a;
             font-weight: 600;
         }
 
         .btn-submit {
             width: 100%;
             padding: 0.85rem 1rem;
-            background: #c4665c;
+            background: #9e472a;
             color: #ffffff;
             border: none;
-            border-radius: 12px;
+            border-radius: 11px;
             font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.2s, transform 0.1s;
-            box-shadow: 0 6px 16px rgba(196, 102, 92, 0.24);
+            box-shadow: 0 6px 16px rgba(158, 71, 42, 0.22);
         }
         .btn-submit:hover {
-            background: #ad5349;
+            background: #853920;
         }
         .btn-submit:active {
             transform: scale(0.99);
@@ -517,7 +523,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: #6b6057;
         }
         .bottom-note a {
-            color: #b8564b;
+            color: #9e472a;
             font-weight: 700;
             text-decoration: none;
         }
@@ -532,32 +538,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             .left-showcase {
                 flex: none;
                 max-width: 100%;
-                padding: 12px 14px 0 14px;
+                padding: 12px 14px 0;
             }
             .showcase-card {
-                border-radius: 18px;
-                padding: 1.5rem 1.35rem;
-                min-height: 190px;
+                border-radius: 16px;
+                padding: 1.25rem 1.2rem;
+                min-height: auto;
             }
             .showcase-card h2 {
-                font-size: 1.35rem;
-                margin-bottom: 0.65rem;
+                font-size: 1.3rem;
+                margin-bottom: 0;
             }
             .showcase-list {
                 display: none;
             }
             .right-panel {
-                padding: 1.1rem 1.15rem 2.25rem 1.15rem;
+                padding: 1rem 1rem 2rem;
             }
             .top-bar {
-                margin-bottom: 1.1rem;
+                margin-bottom: 1rem;
+            }
+            .form-wrapper {
+                padding: 1.5rem 1.25rem;
+                border-radius: 16px;
             }
             .form-wrapper h1 {
-                font-size: 1.6rem;
+                font-size: 1.55rem;
             }
             .two-col-fields {
-                grid-template-columns: 1fr 1fr;
-                gap: 0.6rem;
+                grid-template-columns: 1fr;
+                gap: 0.85rem;
             }
         }
     </style>
@@ -594,18 +604,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="right-panel">
             <div class="top-bar">
                 <a href="index.php" class="brand-mark">
-                    <img src="assets/img/logo.svg?v=10" alt="LW">
+                    <img src="assets/img/logo.svg?v=13" alt="LW">
                     <span>Lovelya Wedding</span>
                 </a>
                 <div class="top-login-hint">
-                    Sudah punya akun? <a href="index.php">Masuk</a>
+                    Sudah punya akun? <a href="index.php?page=login">Masuk</a>
                 </div>
             </div>
 
             <div class="form-center">
                 <div class="form-wrapper">
                     <h1>Buat akun pelanggan</h1>
-                    <p class="form-subtitle">Daftar dulu. Pilih paket pernikahan dan cek ketersediaan tanggal sesudah ini.</p>
+                    <p class="form-subtitle">Daftar menggunakan Nama Lengkap Anda sebagai username untuk masuk ke portal Lovelya Wedding.</p>
 
                     <div class="segmented-tabs" role="tablist">
                         <button type="button" class="tab-btn <?= $old['jenis_acara'] === 'Pernikahan' ? 'active' : '' ?>" data-tab="Pernikahan">Pernikahan</button>
@@ -627,7 +637,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <div><?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?></div>
                             <div class="cred-badge">Nama Masuk: <?= htmlspecialchars($registeredName, ENT_QUOTES, 'UTF-8') ?></div>
                             <br>
-                            <a href="index.php" class="btn-login-now">Masuk ke Akun Sekarang &rarr;</a>
+                            <a href="index.php?page=login" class="btn-login-now">Masuk ke Akun Sekarang &rarr;</a>
                         </div>
                     <?php endif; ?>
 
@@ -651,9 +661,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
 
                         <div class="field">
-                            <label for="no_hp">Nomor WhatsApp</label>
-                            <input type="tel" id="no_hp" name="no_hp" placeholder="6281234567890" value="<?= htmlspecialchars($old['no_hp'], ENT_QUOTES, 'UTF-8') ?>" required>
-                            <span class="field-helper">Nomor aktif. Awalan 0 otomatis diganti 62.</span>
+                            <label for="no_hp">Nomor WhatsApp (Opsional)</label>
+                            <input type="tel" id="no_hp" name="no_hp" placeholder="6281234567890" value="<?= htmlspecialchars($old['no_hp'], ENT_QUOTES, 'UTF-8') ?>">
+                            <span class="field-helper">Awalan 0 otomatis diganti 62.</span>
                         </div>
 
                         <div class="two-col-fields">
@@ -676,7 +686,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </form>
 
                     <div class="bottom-note">
-                        Staf internal atau admin? <a href="index.php">Masuk ke Workspace</a>
+                        Staf internal atau admin? <a href="index.php?page=login">Masuk ke Workspace</a>
                     </div>
                 </div>
             </div>
@@ -684,56 +694,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <script>
-        // 1. Toggle ikon mata pada kolom Password
-        const pwInput = document.getElementById('password');
-        const togglePw = document.getElementById('togglePw');
-        const eyeOpen = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-        const eyeOff  = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+        (function () {
+            var pwInput = document.getElementById('password');
+            var togglePw = document.getElementById('togglePw');
+            var eyeOpen = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+            var eyeOff  = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
-        togglePw.addEventListener('click', function () {
-            const isHidden = pwInput.type === 'password';
-            pwInput.type = isHidden ? 'text' : 'password';
-            togglePw.innerHTML = isHidden ? eyeOff : eyeOpen;
-        });
-
-        // 2. Otomatis ubah awalan 0 menjadi 62 pada Nomor WhatsApp
-        const waInput = document.getElementById('no_hp');
-        waInput.addEventListener('input', function () {
-            let val = this.value.replace(/[^0-9]/g, '');
-            if (val.startsWith('0')) {
-                val = '62' + val.substring(1);
+            if (pwInput && togglePw) {
+                togglePw.addEventListener('click', function () {
+                    var isHidden = pwInput.type === 'password';
+                    pwInput.type = isHidden ? 'text' : 'password';
+                    togglePw.innerHTML = isHidden ? eyeOff : eyeOpen;
+                    togglePw.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+                });
             }
-            this.value = val;
-        });
 
-        // 3. Tab interaktif Pernikahan / Acara lain
-        const tabBtns = document.querySelectorAll('.tab-btn');
-        const jenisInput = document.getElementById('jenis_acara');
-        const labelKiri = document.getElementById('label_kiri');
-        const labelKanan = document.getElementById('label_kanan');
-        const inputKiri = document.getElementById('panggilan_wanita');
-        const inputKanan = document.getElementById('panggilan_pria');
+            var waInput = document.getElementById('no_hp');
+            if (waInput) {
+                waInput.addEventListener('input', function () {
+                    var val = this.value.replace(/[^0-9]/g, '');
+                    if (val.startsWith('0')) {
+                        val = '62' + val.substring(1);
+                    }
+                    this.value = val;
+                });
+            }
 
-        tabBtns.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                tabBtns.forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                const val = this.getAttribute('data-tab');
-                jenisInput.value = val;
+            var tabBtns = document.querySelectorAll('.tab-btn');
+            var jenisInput = document.getElementById('jenis_acara');
+            var labelKiri = document.getElementById('label_kiri');
+            var labelKanan = document.getElementById('label_kanan');
+            var inputKiri = document.getElementById('panggilan_wanita');
+            var inputKanan = document.getElementById('panggilan_pria');
 
-                if (val === 'Acara lain') {
-                    labelKiri.textContent = 'Jenis acara';
-                    inputKiri.placeholder = 'Lamaran / Wisuda';
-                    labelKanan.textContent = 'Perkiraan lokasi';
-                    inputKanan.placeholder = 'Gedung / Rumah';
-                } else {
-                    labelKiri.textContent = 'Nama panggilan wanita';
-                    inputKiri.placeholder = 'Adinda';
-                    labelKanan.textContent = 'Nama panggilan pria';
-                    inputKanan.placeholder = 'Rizky';
-                }
+            tabBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    tabBtns.forEach(function (b) { b.classList.remove('active'); });
+                    this.classList.add('active');
+                    var val = this.getAttribute('data-tab');
+                    jenisInput.value = val;
+
+                    if (val === 'Acara lain') {
+                        labelKiri.textContent = 'Jenis acara';
+                        inputKiri.placeholder = 'Lamaran / Wisuda';
+                        labelKanan.textContent = 'Perkiraan lokasi';
+                        inputKanan.placeholder = 'Gedung / Rumah';
+                    } else {
+                        labelKiri.textContent = 'Nama panggilan wanita';
+                        inputKiri.placeholder = 'Adinda';
+                        labelKanan.textContent = 'Nama panggilan pria';
+                        inputKanan.placeholder = 'Rizky';
+                    }
+                });
             });
-        });
+        })();
     </script>
 </body>
 </html>

@@ -56,7 +56,6 @@ body {
     font-size: 14px;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
-    min-width: 1280px;
 }
 
 /* Typography Utilities */
@@ -93,14 +92,22 @@ body {
     height: 100vh;
 }
 
-.rail-brand {
-    padding: 26px 24px 22px;
+.rail-brand-row {
+    padding: 22px 18px 18px 22px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.rail-brand {
     display: flex;
     align-items: center;
     gap: 13px;
     text-decoration: none;
     color: var(--ink-rail);
+    min-width: 0;
 }
 
 .rail-monogram {
@@ -248,10 +255,18 @@ body {
     height: 64px;
     background-color: var(--bg-canvas);
     border-bottom: 1px solid var(--border-hairline);
-    padding: 0 32px;
+    padding: 0 28px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
 }
 
 .topbar-breadcrumb {

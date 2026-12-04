@@ -20,54 +20,64 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg?v=8">
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg?v=13">
     <title>Lovelya Wedding — <?= Security::e($breadcrumbTitle) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="assets/css/atelier.css" rel="stylesheet">
-    <link rel="stylesheet" href="../../assets/css/responsive.css?v=12">
-    <script defer src="../../assets/js/responsive.js?v=12"></script>
+    <link href="assets/css/atelier.css?v=13" rel="stylesheet">
+    <link href="assets/css/responsive.css?v=13" rel="stylesheet">
+    <script defer src="assets/js/responsive.js?v=13"></script>
 </head>
 <body>
 <?php if ($user): ?>
-<div class="atelier-shell">
+<script>
+    try {
+        if (window.innerWidth > 860 && localStorage.getItem('lw_sidebar_collapsed') === '1') {
+            document.body.classList.add('lw-sidebar-collapsed');
+        }
+    } catch (e) {}
+</script>
+<div class="atelier-shell" data-lw-shell="true">
     <!-- ARCHITECTURAL SIDEBAR RAIL -->
-    <aside class="atelier-rail no-print">
-        <a href="index.php?page=dashboard" class="rail-brand">
-            <div class="rail-monogram">LW</div>
-            <div>
-                <div class="rail-brand-title">Lovelya Wedding</div>
-                <div class="rail-brand-sub">Atelier Management</div>
-            </div>
-        </a>
+    <aside class="atelier-rail no-print" data-lw-sidebar="true">
+        <div class="rail-brand-row">
+            <a href="index.php?page=dashboard" class="rail-brand">
+                <div class="rail-monogram">LW</div>
+                <div>
+                    <div class="rail-brand-title">Lovelya Wedding</div>
+                    <div class="rail-brand-sub">Atelier Management</div>
+                </div>
+            </a>
+            <button type="button" id="lwSidebarCloseBtn" title="Tutup Sidebar" aria-label="Tutup Sidebar">&#10005;</button>
+        </div>
 
         <nav class="rail-nav">
             <div class="rail-section-label">Ringkasan</div>
             <a class="rail-link <?= $currentPage === 'dashboard' ? 'active' : '' ?>" href="index.php?page=dashboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span>Dasbor & Kalender</span>
+                <span>Dasbor &amp; Kalender</span>
             </a>
 
             <?php if (in_array($user['peran'], ['Admin', 'Owner'], true)): ?>
                 <div class="rail-section-label">Operasional Acara</div>
                 <a class="rail-link <?= str_starts_with($currentPage, 'pesanan') ? 'active' : '' ?>" href="index.php?page=pesanan">
                     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                    <span>Pemesanan & Jadwal</span>
+                    <span>Pemesanan &amp; Jadwal</span>
                 </a>
                 <a class="rail-link <?= in_array($currentPage, ['pembayaran', 'kuitansi']) ? 'active' : '' ?>" href="index.php?page=pembayaran">
                     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                    <span>Transaksi & Kuitansi</span>
+                    <span>Transaksi &amp; Kuitansi</span>
                 </a>
 
-                <div class="rail-section-label">Logistik & Master</div>
+                <div class="rail-section-label">Logistik &amp; Master</div>
                 <a class="rail-link <?= $currentPage === 'inventaris' ? 'active' : '' ?>" href="index.php?page=inventaris">
                     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                    <span>Inventaris & Denda</span>
+                    <span>Inventaris &amp; Denda</span>
                 </a>
                 <a class="rail-link <?= $currentPage === 'master' ? 'active' : '' ?>" href="index.php?page=master">
                     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    <span>Klien & Paket Layanan</span>
+                    <span>Klien &amp; Paket Layanan</span>
                 </a>
             <?php endif; ?>
 
@@ -105,19 +115,27 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
     </aside>
 
     <!-- MAIN WORKSPACE -->
-    <div class="atelier-main">
-        <header class="atelier-topbar no-print">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-            <div class="topbar-breadcrumb">
-                <span>Lovelya Wedding</span>
-                <span>/</span>
-                <strong><?= Security::e($breadcrumbTitle) ?></strong>
+    <div class="atelier-main" data-lw-main="true">
+        <header class="atelier-topbar no-print" data-lw-topbar="true">
+            <div class="topbar-left">
+                <button type="button" id="lwSidebarToggle" title="Buka / Tutup Menu Samping" aria-label="Toggle Sidebar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                        <line x1="9" y1="3" x2="9" y2="21"></line>
+                    </svg>
+                    <span>Menu</span>
+                </button>
+                <div class="topbar-breadcrumb">
+                    <span class="topbar-brand-label">Lovelya Wedding</span>
+                    <span class="topbar-sep">/</span>
+                    <strong><?= Security::e($breadcrumbTitle) ?></strong>
+                </div>
             </div>
             <div class="topbar-meta">
-                <span><?= Security::tanggalIndo(date('Y-m-d')) ?></span>
+                <span class="topbar-date"><?= Security::tanggalIndo(date('Y-m-d')) ?></span>
                 <span class="session-pill" title="Sesi otomatis berakhir setelah 30 menit tidak aktif (NFR-08)">
                     <span class="session-dot"></span>
-                    Sesi Aktif (30m)
+                    <span>Sesi Aktif (30m)</span>
                 </span>
             </div>
         </header>
@@ -139,8 +157,3 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
         </div>
     <?php endif; ?>
 <?php endif; ?>
-
-
-
-
-
