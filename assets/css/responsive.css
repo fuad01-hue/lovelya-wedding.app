@@ -1,5 +1,5 @@
-﻿/* =========================================================
-   LOVELYA WEDDING — BRAND LOGO & MOBILE RESPONSIVE (V6)
+/* =========================================================
+   LOVELYA WEDDING — SIDEBAR LIPAT SAMPING & TOP NAV MOBILE
    ========================================================= */
 *, *::before, *::after {
     box-sizing: border-box;
@@ -14,39 +14,105 @@ html, body {
     padding: 0;
 }
 
-/* Gaya Gambar Logo */
-.lovelya-brand-logo {
+/* Tombol Buka/Tutup Sidebar di Topbar */
+#lwSidebarToggle {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    gap: 6px;
+    background: #ffffff;
+    color: #1c211d;
+    border: 1px solid #d8cec2;
+    border-radius: 9px;
+    padding: 6px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
     flex-shrink: 0;
+    line-height: 1;
+    transition: all 0.2s ease;
 }
 
-.lovelya-logo-img {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    object-fit: cover;
-    display: inline-block;
-    flex-shrink: 0;
+#lwSidebarToggle:hover {
+    background: #1c211d;
+    color: #f3e5ab;
+    border-color: #1c211d;
 }
 
-.lovelya-logo-lg {
-    width: 40px;
-    height: 40px;
-}
-
-.lovelya-login-logo {
+/* Tombol Lipat (X) di Dalam Sidebar */
+#lwSidebarCloseBtn {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 1rem;
-    font-weight: 700;
-    font-size: 1rem;
-    color: #2b3342;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e6dfd5;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-left: auto;
+    transition: all 0.2s ease;
 }
 
-/* Tabel bisa digeser horizontal secara mulus */
+#lwSidebarCloseBtn:hover {
+    background: rgba(214, 174, 102, 0.24);
+    color: #f3e5ab;
+}
+
+/* Transisi Halus */
+[data-lw-shell] {
+    transition: grid-template-columns 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-lw-sidebar] {
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.2s ease;
+}
+
+[data-lw-main] {
+    min-width: 0;
+    transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =========================================================
+   MODE DESKTOP (> 860px): SIDEBAR BISA DILIPAT KE SAMPING
+   ========================================================= */
+@media (min-width: 861px) {
+    body.lw-sidebar-collapsed [data-lw-shell] {
+        grid-template-columns: 0px minmax(0, 1fr) !important;
+    }
+
+    body.lw-sidebar-collapsed [data-lw-sidebar] {
+        transform: translateX(-105%) !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        border: none !important;
+        overflow: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
+    body.lw-sidebar-collapsed [data-lw-main] {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    #lwMobileTopNav,
+    #lwMobileBackdrop {
+        display: none !important;
+    }
+}
+
+/* Semua Tabel Otomatis Bisa Digeser Horizontal dengan Halus */
 .table-responsive,
 .card-body > table,
 table.table,
@@ -58,146 +124,148 @@ table {
     -webkit-overflow-scrolling: touch;
 }
 
-@media (max-width: 820px) {
-    /* --- A. HALAMAN LOGIN (Tanpa Sidebar) --- */
-    body:not(:has(.sidebar)):not(:has(#sidebar)):not(:has(aside)),
-    body:not(:has(.sidebar)):not(:has(#sidebar)):not(:has(aside)) > div,
-    .login-wrapper,
-    .login-container,
-    .auth-wrapper,
-    .auth-container,
-    .split-screen,
-    .split-layout {
-        display: flex !important;
-        flex-direction: column !important;
-        grid-template-columns: 1fr !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        min-height: auto !important;
-        height: auto !important;
+/* =========================================================
+   MODE HP & TABLET (<= 860px): MENU DI ATAS + DRAWER SAMPING
+   ========================================================= */
+@media (max-width: 860px) {
+    #lwMobileBackdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(18, 22, 19, 0.56);
+        backdrop-filter: blur(2px);
+        z-index: 1055;
     }
 
-    body:not(:has(.sidebar)):not(:has(#sidebar)):not(:has(aside)) > div > div,
-    .login-left,
-    .login-right,
-    .auth-left,
-    .auth-right,
-    .brand-panel,
-    .form-panel {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        flex: none !important;
+    body.lw-mobile-nav-open #lwMobileBackdrop {
+        display: block;
     }
 
-    .login-left,
-    .auth-left,
-    .brand-panel {
-        padding: 1.5rem 1.25rem !important;
-    }
-
-    .login-right,
-    .auth-right,
-    .form-panel {
-        padding: 1.5rem 1.25rem 2.25rem 1.25rem !important;
-    }
-
-    .demo-buttons,
-    .demo-accounts,
-    .quick-login {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 0.45rem !important;
-        width: 100% !important;
-    }
-
-    .demo-buttons button,
-    .demo-accounts button,
-    .quick-login button {
-        flex: 1 1 calc(50% - 0.45rem) !important;
-        font-size: 0.82rem !important;
-        padding: 0.5rem !important;
-    }
-
-    /* --- B. HALAMAN DASBOR & MODUL INTERNAL --- */
-    .sidebar,
-    #sidebar,
-    aside {
+    /* Sidebar disembunyikan ke samping kiri secara default di HP */
+    [data-lw-sidebar] {
         position: fixed !important;
         top: 0 !important;
-        left: -285px !important;
-        width: 270px !important;
-        height: 100vh !important;
-        max-height: 100vh !important;
-        z-index: 1060 !important;
-        transition: left 0.25s ease-in-out !important;
-        overflow-y: auto !important;
-        padding-bottom: 2rem !important;
-    }
-
-    body.mobile-nav-open .sidebar,
-    body.mobile-nav-open #sidebar,
-    body.mobile-nav-open aside {
         left: 0 !important;
-        box-shadow: 0 0 0 100vw rgba(0, 0, 0, 0.55) !important;
+        transform: translateX(-105%) !important;
+        width: 275px !important;
+        max-width: 82vw !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        z-index: 1060 !important;
+        overflow-y: auto !important;
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.3) !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
     }
 
-    .main-content,
-    .content-wrapper,
-    main,
-    .wrapper > .main,
-    .app-content {
+    body.lw-mobile-nav-open [data-lw-sidebar] {
+        transform: translateX(0) !important;
+    }
+
+    [data-lw-shell] {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    [data-lw-main] {
         margin-left: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
-        padding: 0 0 1.75rem 0 !important;
+        padding: 0 0 2rem 0 !important;
     }
 
-    /* Bar Navigasi Atas (Topbar / Breadcrumb) */
-    .topbar,
-    .top-header,
-    .header,
-    nav.navbar,
-    .breadcrumb-bar,
-    .main-content > div:first-child,
-    main > div:first-child {
+    /* Bar Navigasi Atas */
+    [data-lw-topbar] {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 1045 !important;
+        background: #faf6f2 !important;
+        border-bottom: 1px solid #e6dfd5 !important;
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
-        flex-wrap: wrap !important;
+        flex-wrap: nowrap !important;
         gap: 0.5rem !important;
         width: 100% !important;
-        max-width: 100% !important;
-        padding: 0.75rem 0.9rem !important;
+        padding: 0.6rem 0.85rem !important;
     }
 
-    .main-content > *:not(:first-child),
-    main > *:not(:first-child),
-    .container,
-    .container-fluid {
-        padding-left: 0.9rem !important;
-        padding-right: 0.9rem !important;
-        max-width: 100% !important;
+    [data-lw-topbar] > div:first-child {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.5rem !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
     }
 
-    #mobileMenuBtn {
-        background: #2c2420 !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 8px !important;
-        padding: 7px 12px !important;
-        font-size: 13px !important;
-        font-weight: 600 !important;
+    [data-lw-topbar] > div:first-child span,
+    [data-lw-topbar] > div:first-child a {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        font-size: 0.83rem !important;
+    }
+
+    [data-lw-topbar] > div:last-child {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.35rem !important;
+        flex-shrink: 0 !important;
+        font-size: 0.75rem !important;
+    }
+
+    /* Bilah Menu Horizontal di Bagian Atas (Khusus HP) */
+    #lwMobileTopNav {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.45rem !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        background: #1c211d !important;
+        padding: 0.55rem 0.85rem !important;
+        width: 100% !important;
+        scrollbar-width: none !important;
+    }
+
+    #lwMobileTopNav::-webkit-scrollbar {
+        display: none;
+    }
+
+    #lwMobileTopNav a {
         display: inline-flex !important;
         align-items: center !important;
-        gap: 5px !important;
-        cursor: pointer !important;
+        white-space: nowrap !important;
+        padding: 0.42rem 0.8rem !important;
+        border-radius: 999px !important;
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        text-decoration: none !important;
+        color: #dfd8ce !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
         flex-shrink: 0 !important;
     }
 
-    /* Header Halaman & Tombol Aksi Utama */
+    #lwMobileTopNav a.lw-top-active {
+        background: #9e472a !important;
+        color: #ffffff !important;
+        border-color: #c86d51 !important;
+    }
+
+    #lwMobileTopNav a.lw-top-logout {
+        background: rgba(220, 53, 69, 0.18) !important;
+        color: #ffb3ba !important;
+        border-color: rgba(220, 53, 69, 0.35) !important;
+    }
+
+    /* Padding Konten Utama di Bawah Topbar */
+    [data-lw-main] > *:not([data-lw-topbar]):not(#lwMobileTopNav) {
+        margin-left: 0.85rem !important;
+        margin-right: 0.85rem !important;
+        max-width: calc(100% - 1.7rem) !important;
+    }
+
     .page-header,
     .section-header,
     .d-flex.justify-content-between {
@@ -208,8 +276,8 @@ table {
         width: 100% !important;
     }
 
-    .page-header .btn,
-    .page-header a[class*="btn"],
+    .page-header > a,
+    .page-header > button,
     .d-flex.justify-content-between > a,
     .d-flex.justify-content-between > button {
         width: 100% !important;
@@ -218,16 +286,11 @@ table {
     }
 
     h1, .h1 {
-        font-size: 1.45rem !important;
+        font-size: 1.38rem !important;
         line-height: 1.25 !important;
-        margin-bottom: 0.25rem !important;
     }
 
-    h2, .h2 {
-        font-size: 1.15rem !important;
-    }
-
-    /* Susun Kartu KPI menjadi Grid 2 Kolom Rapi di HP */
+    /* Grid Kartu KPI menjadi 2 Kolom Rapi */
     .stats-grid,
     .kpi-grid,
     .summary-grid,
@@ -239,7 +302,6 @@ table {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         width: 100% !important;
-        max-width: 100% !important;
         margin-left: 0 !important;
         margin-right: 0 !important;
         gap: 0.65rem !important;
@@ -261,78 +323,26 @@ table {
         margin: 0 !important;
     }
 
-    /* Kotak Pengingat Pelunasan & Alert */
-    .alert,
-    .reminder-box,
-    .warning-box,
-    [class*="alert"],
-    [class*="reminder"] {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 0.6rem !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        white-space: normal !important;
-        word-break: break-word !important;
-        padding: 0.9rem 1rem !important;
-        font-size: 0.86rem !important;
-        line-height: 1.45 !important;
-    }
-
-    .alert a,
-    .alert button,
-    [class*="reminder"] a,
-    [class*="reminder"] button {
-        width: 100% !important;
-        text-align: center !important;
-    }
-
-    /* Kartu & Tabel */
-    .card {
-        width: 100% !important;
-        max-width: 100% !important;
-        border-radius: 12px !important;
-        margin-bottom: 0.85rem !important;
-    }
-
-    .card-header,
-    .card-body {
-        padding: 0.9rem !important;
-    }
-
-    table th,
-    table td {
-        font-size: 0.84rem !important;
-        padding: 0.6rem 0.7rem !important;
-        white-space: nowrap !important;
-    }
-
-    /* Input Form & Modal (anti auto-zoom) */
     input.form-control,
     input[type="text"],
     input[type="password"],
     input[type="date"],
+    input[type="time"],
     input[type="number"],
+    input[type="tel"],
     select.form-select,
-    textarea.form-control {
+    select,
+    textarea.form-control,
+    textarea {
         width: 100% !important;
         max-width: 100% !important;
         font-size: 16px !important;
     }
 
-    .modal-dialog {
-        margin: 0.5rem !important;
-        max-width: calc(100vw - 1rem) !important;
-    }
-
-    .modal-footer .btn {
-        width: 100% !important;
-    }
-}
-
-@media (min-width: 821px) {
-    #mobileMenuBtn {
-        display: none !important;
+    table th,
+    table td {
+        font-size: 0.83rem !important;
+        padding: 0.6rem 0.7rem !important;
+        white-space: nowrap !important;
     }
 }

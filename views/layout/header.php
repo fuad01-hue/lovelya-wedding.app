@@ -26,7 +26,8 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
     <title>Lovelya Wedding — <?= Security::e($breadcrumbTitle) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="assets/css/atelier.css" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/responsive.css?v=6">
+    <link rel="stylesheet" href="../../assets/css/responsive.css?v=12">
+    <script defer src="../../assets/js/responsive.js?v=12"></script>
 </head>
 <body>
 <?php if ($user): ?>
