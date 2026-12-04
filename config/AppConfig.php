@@ -5,8 +5,8 @@
  */
 class AppConfig {
     // Format internasional tanpa '+' atau spasi, contoh: 6281234567890
-    public const WHATSAPP_ADMIN = '6281234567890';
-    public const WHATSAPP_DISPLAY = '+62 812-3456-7890';
+    public const WHATSAPP_ADMIN = '6285178026366';
+    public const WHATSAPP_DISPLAY = '+62 851-7802-6366';
 
     // Username Instagram tanpa '@'
     public const INSTAGRAM_HANDLE = 'lovelya_rias_pengantin';

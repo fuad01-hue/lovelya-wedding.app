@@ -27,6 +27,161 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="assets/css/atelier.css?v=13" rel="stylesheet">
     <link href="assets/css/responsive.css?v=13" rel="stylesheet">
+    <style>
+        /* Top Navigation Pill Bar for All Users */
+        .atelier-shell {
+            display: flex !important;
+            flex-direction: column !important;
+            min-height: 100vh;
+        }
+        .atelier-rail {
+            position: sticky !important;
+            top: 12px;
+            z-index: 1030;
+            width: calc(100% - 32px) !important;
+            max-width: 1260px;
+            margin: 12px auto 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap;
+            align-items: center !important;
+            justify-content: space-between;
+            padding: 8px 14px 8px 18px !important;
+            gap: 1rem;
+            background: #FFFFFF !important;
+            color: #1C201E !important;
+            border: 1px solid #EAE2D7 !important;
+            border-radius: 999px !important;
+            box-shadow: 0 8px 24px rgba(28, 32, 30, 0.06) !important;
+        }
+        .atelier-rail .rail-brand-row {
+            margin: 0 !important;
+            padding: 0 !important;
+            border-bottom: none !important;
+            width: auto !important;
+            display: flex !important;
+            align-items: center !important;
+            flex-shrink: 0;
+        }
+        .atelier-rail .rail-brand {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .atelier-rail .rail-monogram {
+            background-color: #1C201E !important;
+            color: #E8C988 !important;
+            border-color: #B88E4A !important;
+        }
+        .atelier-rail .rail-brand-title {
+            color: #1C201E !important;
+        }
+        .atelier-rail .rail-brand-sub {
+            color: #6B655D !important;
+        }
+        .atelier-rail #lwSidebarCloseBtn,
+        .atelier-rail .rail-section-label,
+        .atelier-topbar {
+            display: none !important;
+        }
+        .atelier-rail .rail-nav {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+            flex: 1 1 auto;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+        }
+        .atelier-rail .rail-link {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px;
+            padding: 0.48rem 0.95rem !important;
+            margin: 0 !important;
+            font-size: 13.5px !important;
+            font-weight: 500;
+            line-height: 1.2 !important;
+            color: #4E524F !important;
+            border: none !important;
+            border-left: none !important;
+            border-radius: 999px !important;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .atelier-rail .rail-link svg {
+            stroke: currentColor !important;
+        }
+        .atelier-rail .rail-link:hover {
+            background: #F6F1EB !important;
+            color: #1C201E !important;
+        }
+        .atelier-rail .rail-link.active {
+            background: #F7ECE8 !important;
+            color: #9B4631 !important;
+            font-weight: 600 !important;
+        }
+        .atelier-rail .rail-footer {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center;
+            gap: 0.65rem;
+            margin-top: 0 !important;
+            padding: 0 !important;
+            border-top: none !important;
+            background: transparent !important;
+        }
+        .atelier-rail .rail-user-role {
+            display: none;
+        }
+        .atelier-rail .rail-user-name {
+            margin-bottom: 0 !important;
+            font-size: 13px !important;
+            font-weight: 600;
+            color: #1C201E !important;
+            background: #F6F1EB !important;
+            padding: 0.42rem 0.85rem !important;
+            border-radius: 999px !important;
+            border: 1px solid #EAE2D7 !important;
+        }
+        .atelier-rail .btn-rail-logout {
+            padding: 0.5rem 1rem !important;
+            width: auto !important;
+            background: #9B4631 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 999px !important;
+            font-weight: 600;
+        }
+        .atelier-rail .btn-rail-logout:hover {
+            background: #823826 !important;
+            color: #FFFFFF !important;
+        }
+        .atelier-main {
+            margin-left: 0 !important;
+            width: 100% !important;
+            flex: 1 1 auto;
+        }
+        @media (max-width: 860px) {
+            .atelier-rail {
+                flex-wrap: wrap;
+                width: calc(100% - 20px) !important;
+                border-radius: 20px !important;
+                padding: 10px 14px !important;
+            }
+            .atelier-rail .rail-nav {
+                order: 3;
+                width: 100%;
+                padding-top: 0.5rem !important;
+                border-top: 1px solid #EFE8DF;
+            }
+        }
+    </style>
     <script defer src="assets/js/responsive.js?v=13"></script>
 </head>
 <body>

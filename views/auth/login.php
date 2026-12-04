@@ -8,8 +8,8 @@
     }
 
     .login-showcase {
-        background-color: var(--bg-rail);
-        color: #F5F0E6;
+        background: linear-gradient(160deg, #F6EFE6 0%, #EFE4D6 100%);
+        color: #1C201E;
         padding: 56px 64px;
         display: flex;
         flex-direction: column;
@@ -17,6 +17,7 @@
         position: relative;
         overflow: hidden;
         min-width: 0;
+        border-right: 1px solid #E5D9CA;
     }
 
     .login-showcase-copy {
@@ -29,7 +30,8 @@
         font-size: 11px;
         text-transform: uppercase;
         letter-spacing: 0.16em;
-        color: #D8B47C;
+        color: #9B4631;
+        font-weight: 700;
         margin-bottom: 14px;
     }
 
@@ -37,12 +39,12 @@
         font-size: 46px;
         font-weight: 600;
         line-height: 1.12;
-        color: #FAF6EE;
+        color: #1C201E;
         margin-bottom: 18px;
     }
 
     .login-showcase-desc {
-        color: #B9B3A8;
+        color: #4E524F;
         font-size: 14.5px;
         line-height: 1.65;
         margin-bottom: 0;
@@ -50,8 +52,8 @@
 
     .login-showcase-footer {
         font-size: 12px;
-        color: #8B857B;
-        border-top: 1px solid rgba(255, 255, 255, 0.09);
+        color: #6B655D;
+        border-top: 1px solid rgba(28, 32, 30, 0.1);
         padding-top: 16px;
         position: relative;
         z-index: 2;
@@ -202,10 +204,10 @@
     <!-- Left Editorial Showcase -->
     <div class="login-showcase">
         <div class="d-flex align-items-center gap-3">
-            <div class="rail-monogram" style="width:44px;height:44px;font-size:19px;">LW</div>
+            <div class="rail-monogram" style="width:44px;height:44px;font-size:19px;background-color:#1C201E;color:#E8C988;border-color:#B88E4A;">LW</div>
             <div>
-                <div class="rail-brand-title" style="font-size:23px;">Lovelya Wedding</div>
-                <div class="rail-brand-sub">Wedding Organizer &amp; Bridal Atelier</div>
+                <div class="rail-brand-title" style="font-size:23px;color:#1C201E;">Lovelya Wedding</div>
+                <div class="rail-brand-sub" style="color:#6B655D;">Wedding Organizer &amp; Bridal Atelier</div>
             </div>
         </div>
 

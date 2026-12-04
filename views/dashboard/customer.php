@@ -1,7 +1,8 @@
 <?php require __DIR__ . '/../layout/header.php'; ?>
 <?php
-// Fallback katalog jika tabel paket_layanan kosong
-if (empty($paketList)) {
+// Gunakan katalog 7 layanan resmi jika tabel paket_layanan kosong atau masih berisi paket lama (Silver/Gold/Platinum)
+$isLegacyCatalog = !empty($paketList) && stripos((string)($paketList[0]['nama_paket'] ?? ''), 'Silver') !== false;
+if (empty($paketList) || $isLegacyCatalog) {
     $paketList = [
         [
             'id_paket'   => 1,
@@ -335,7 +336,7 @@ $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user
         <h1 class="page-title">Selamat Datang, <?= Security::e($user['nama_lengkap']) ?></h1>
         <p class="page-subtitle">Pilih paket pernikahan impian Anda, cek tanggal yang masih tersedia, dan kirim pemesanan langsung ke tim kami.</p>
     </div>
-    <a href="#form-pemesanan" class="btn-atelier-primary">Buat Pemesanan Sekarang</a>
+    <a href="order_customer.php" class="btn-atelier-primary">Buat Pemesanan Sekarang</a>
 </div>
 
 <?php if (!empty($customerBookingSuccess)): ?>
@@ -434,11 +435,10 @@ $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user
                             <div class="cust-pkg-price"><?= Security::e($formatHargaPaket($pkg)) ?></div>
                             <div class="cust-pkg-desc"><?= nl2br(Security::e($pkg['deskripsi'])) ?></div>
                         </div>
-                        <button type="button"
-                                class="<?= $isFeatured ? 'btn-atelier-primary' : 'btn-atelier-dark' ?> w-100"
-                                onclick="pilihPaket(<?= (int)$pkg['id_paket'] ?>)">
+                        <a href="order_customer.php?paket=<?= urlencode((string)$pkg['nama_paket']) ?>"
+                           class="<?= $isFeatured ? 'btn-atelier-primary' : 'btn-atelier-dark' ?> w-100 text-center text-decoration-none">
                             Pilih Paket Ini
-                        </button>
+                        </a>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -446,155 +446,27 @@ $waBaseUrl = AppConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya ' . ($user
     <?php endforeach; ?>
 </div>
 
-<!-- JADWAL PEMASANGAN & PEMBONGKARAN DEKORASI -->
-<div class="cust-schedule-box" id="jadwal-pemasangan">
+<!-- ALUR & KETENTUAN PEMESANAN PELANGGAN -->
+<div class="cust-schedule-box" id="alur-pemesanan">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
-            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-terracotta); font-weight: 700;">Informasi Operasional Tim</div>
-            <h2 class="panel-title mb-0" style="font-size: 1.25rem;">Jadwal Pemasangan &amp; Pembongkaran Dekorasi</h2>
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-terracotta); font-weight: 700;">Panduan Layanan</div>
+            <h2 class="panel-title mb-0" style="font-size: 1.25rem;">Alur &amp; Ketentuan Pemesanan Pelanggan</h2>
         </div>
-        <span class="panel-badge">Jadwal Resmi</span>
+        <span class="panel-badge">Informasi Resmi</span>
     </div>
     <div class="cust-schedule-grid">
         <div class="cust-schedule-item">
-            <div class="cust-schedule-label">Pemasangan Pelaminan Tinggi</div>
-            <div class="cust-schedule-date">Tanggal 18</div>
+            <div class="cust-schedule-date" style="font-size: 1.05rem; margin-bottom: 0.35rem;">Booking &amp; Kunci Tanggal</div>
+            <div class="cust-schedule-label" style="margin-bottom: 0; line-height: 1.55;">Pilih layanan dan ajukan jadwal acara minimal H-14 sebelum hari-H.</div>
         </div>
         <div class="cust-schedule-item">
-            <div class="cust-schedule-label">Pemasangan Pelaminan Sedang</div>
-            <div class="cust-schedule-date">Tanggal 19</div>
+            <div class="cust-schedule-date" style="font-size: 1.05rem; margin-bottom: 0.35rem;">Pemasangan Dekorasi</div>
+            <div class="cust-schedule-label" style="margin-bottom: 0; line-height: 1.55;">Pelaminan Tinggi dipasang H-2 sebelum acara, sedangkan Pelaminan Sedang dipasang H-1 sebelum acara.</div>
         </div>
         <div class="cust-schedule-item">
-            <div class="cust-schedule-label">Pembongkaran Dekorasi</div>
-            <div class="cust-schedule-date">Tanggal 21 sore</div>
-        </div>
-    </div>
-</div>
-
-<!-- 2. FORMULIR PEMESANAN & JADWAL TERISI -->
-<div class="row g-4">
-    <div class="col-md-7" id="form-pemesanan">
-        <div class="atelier-panel h-100 mb-0">
-            <div class="panel-header">
-                <h2 class="panel-title">Formulir Pemesanan Paket</h2>
-                <span class="panel-badge">Cek Slot Otomatis</span>
-            </div>
-
-            <?php if (!empty($rekomendasiSlot)): ?>
-                <div class="atelier-alert info mb-3" style="display:block;">
-                    <div class="fw-semibold mb-2">Rekomendasi Tanggal &amp; Slot Kosong Terdekat:</div>
-                    <div class="d-flex gap-2 flex-wrap">
-                        <?php foreach ($rekomendasiSlot as $rek): ?>
-                            <button type="button" class="slot-chip" onclick="pilihSlotAlternatif('<?= Security::e($rek['tanggal']) ?>', '<?= Security::e($rek['slot']) ?>')">
-                                <span class="font-mono-code"><?= Security::tanggalIndo($rek['tanggal']) ?></span>
-                                <span>&middot;</span>
-                                <span><?= Security::e($rek['slot']) ?></span>
-                            </button>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            <?php endif; ?>
-
-            <form method="POST" action="index.php?page=customer_pesan_simpan" id="customerBookingForm">
-                <?= Security::csrfField() ?>
-
-                <div class="mb-3">
-                    <label class="form-label-atelier" for="custPaketSelect">1. Paket Pernikahan</label>
-                    <select name="id_paket" id="custPaketSelect" class="form-select-atelier" required onchange="updateRingkasanPaket()">
-                        <option value="" data-harga="0">-- Pilih Paket Layanan --</option>
-                        <?php foreach ($paketByKategori as $kategoriNama => $items): ?>
-                            <?php if (empty($items)) continue; ?>
-                            <optgroup label="<?= Security::e($kategoriNama) ?>">
-                                <?php foreach ($items as $p): ?>
-                                    <?php $hargaLabel = $formatHargaPaket($p); ?>
-                                    <option value="<?= (int)$p['id_paket'] ?>" data-harga="<?= (float)$p['harga'] ?>" data-nama="<?= Security::e($p['nama_paket']) ?> (<?= Security::e($hargaLabel) ?>)">
-                                        <?= Security::e($p['nama_paket']) ?> &mdash; <?= Security::e($hargaLabel) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </optgroup>
-                        <?php endforeach; ?>
-                    </select>
-                    <div id="custPaketHint" class="mt-1" style="font-size: 12px; color: var(--accent-terracotta); display: none;"></div>
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-sm-6">
-                        <label class="form-label-atelier" for="custTanggal">2. Tanggal Acara</label>
-                        <input type="date" id="custTanggal" name="tanggal_acara" class="form-control-atelier" min="<?= date('Y-m-d') ?>" required>
-                    </div>
-                    <div class="col-sm-6">
-                        <label class="form-label-atelier" for="custSlot">3. Slot Waktu</label>
-                        <select id="custSlot" name="slot_waktu" class="form-select-atelier" required>
-                            <option value="Pagi (08:00 - 13:00)">Pagi (08:00 - 13:00)</option>
-                            <option value="Siang/Sore (14:00 - 19:00)">Siang/Sore (14:00 - 19:00)</option>
-                            <option value="Full Day (08:00 - 21:00)">Full Day (08:00 - 21:00)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label-atelier" for="custLokasi">4. Lokasi / Gedung Acara</label>
-                    <input type="text" id="custLokasi" name="lokasi_acara" class="form-control-atelier" required placeholder="Contoh: Gedung Serbaguna / Alamat Rumah">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label-atelier" for="custWa">5. Nomor WhatsApp Aktif</label>
-                    <input type="tel" id="custWa" name="no_telepon" class="form-control-atelier" required placeholder="081234567890">
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label-atelier" for="custCatatan">6. Catatan Konsep / Dekorasi (Opsional)</label>
-                    <textarea id="custCatatan" name="catatan_dekorasi" class="form-control-atelier" rows="3" placeholder="Tema warna pelaminan, adat, atau permintaan khusus..."></textarea>
-                </div>
-
-                <div class="d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" class="btn-atelier-primary flex-grow-1 py-2">Cek Ketersediaan &amp; Simpan Pesanan</button>
-                    <button type="button" class="btn-wa-official" onclick="kirimTanyaWa()">
-                        <span>Tanya via WhatsApp</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- 3. DAFTAR TANGGAL & SESI YANG SUDAH TERISI (TANPA NAMA KLIEN LAIN) -->
-    <div class="col-md-5">
-        <div class="atelier-panel h-100 mb-0">
-            <div class="panel-header">
-                <h2 class="panel-title">Jadwal yang Sudah Terisi</h2>
-                <span class="panel-badge"><?= count($jadwalTerisi) ?> Sesi</span>
-            </div>
-            <p style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 1rem;">
-                Berikut daftar tanggal dan sesi waktu yang sudah dipesan. Tanggal di luar daftar ini masih tersedia untuk Anda pilih.
-            </p>
-            <div class="table-responsive">
-                <table class="table-atelier">
-                    <thead>
-                        <tr>
-                            <th>Tanggal</th>
-                            <th>Sesi Waktu</th>
-                            <th>Ketersediaan</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (empty($jadwalTerisi)): ?>
-                            <tr>
-                                <td colspan="3" class="text-center text-muted py-4">
-                                    Semua tanggal &amp; sesi mendatang masih tersedia.
-                                </td>
-                            </tr>
-                        <?php else: ?>
-                            <?php foreach ($jadwalTerisi as $slotRow): ?>
-                                <tr>
-                                    <td class="font-mono-code fw-semibold"><?= Security::tanggalIndo($slotRow['tanggal_acara']) ?></td>
-                                    <td><?= Security::e($slotRow['slot_waktu']) ?></td>
-                                    <td><span class="pill-status pill-amber">Sudah Terisi</span></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+            <div class="cust-schedule-date" style="font-size: 1.05rem; margin-bottom: 0.35rem;">Pembongkaran Dekorasi</div>
+            <div class="cust-schedule-label" style="margin-bottom: 0; line-height: 1.55;">Dilakukan pada H+1 sore setelah seluruh rangkaian acara selesai.</div>
         </div>
     </div>
 </div>
@@ -614,72 +486,6 @@ function filterKategoriPaket(kategori, btnEl) {
             grp.style.display = 'none';
         }
     });
-}
-
-function pilihPaket(idPaket) {
-    var sel = document.getElementById('custPaketSelect');
-    if (sel) {
-        sel.value = String(idPaket);
-        updateRingkasanPaket();
-    }
-    var formEl = document.getElementById('form-pemesanan');
-    if (formEl) {
-        formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-}
-
-function pilihSlotAlternatif(tanggal, slot) {
-    var tglEl = document.getElementById('custTanggal');
-    var slotEl = document.getElementById('custSlot');
-    if (tglEl) tglEl.value = tanggal;
-    if (slotEl) slotEl.value = slot;
-}
-
-function updateRingkasanPaket() {
-    var sel = document.getElementById('custPaketSelect');
-    var hint = document.getElementById('custPaketHint');
-    if (!sel || !hint) return;
-    var opt = sel.options[sel.selectedIndex];
-    var harga = parseFloat(opt ? (opt.getAttribute('data-harga') || '0') : '0');
-    if (harga > 0) {
-        var dp = harga * 0.30;
-        hint.style.display = 'block';
-        hint.innerHTML = 'Estimasi DP minimal 30%: <strong class="font-mono-code">Rp ' + dp.toLocaleString('id-ID') + '</strong>';
-    } else {
-        hint.style.display = 'none';
-    }
-}
-
-var waField = document.getElementById('custWa');
-if (waField) {
-    waField.addEventListener('input', function () {
-        var val = this.value.replace(/[^0-9]/g, '');
-        if (val.startsWith('0')) {
-            val = '62' + val.substring(1);
-        }
-        this.value = val;
-    });
-}
-
-function kirimTanyaWa() {
-    var sel = document.getElementById('custPaketSelect');
-    var opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
-    var paketNama = (opt && opt.value) ? (opt.getAttribute('data-nama') || opt.text) : 'Belum dipilih';
-    var tgl = document.getElementById('custTanggal')?.value || 'Belum ditentukan';
-    var slot = document.getElementById('custSlot')?.value || '';
-    var lokasi = document.getElementById('custLokasi')?.value || '-';
-    var catatan = document.getElementById('custCatatan')?.value || '-';
-
-    var pesan = "Halo Admin Lovelya Wedding,\n" +
-        "Saya <?= addslashes((string)($user['nama_lengkap'] ?? 'Pelanggan')) ?> ingin menanyakan ketersediaan jadwal:\n" +
-        "- Paket: " + paketNama + "\n" +
-        "- Tanggal: " + tgl + "\n" +
-        "- Slot: " + slot + "\n" +
-        "- Lokasi: " + lokasi + "\n" +
-        "- Catatan: " + catatan;
-
-    var url = "https://wa.me/<?= Security::e(AppConfig::WHATSAPP_ADMIN) ?>?text=" + encodeURIComponent(pesan);
-    window.open(url, '_blank', 'noopener');
 }
 </script>
 
