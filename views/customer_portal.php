@@ -430,6 +430,10 @@ foreach ($officialCatalog as $item) {
         min-width: 0;
     }
 
+    .lw-social-left > div {
+        min-width: 0;
+    }
+
     .lw-social-icon {
         width: 42px;
         height: 42px;
@@ -475,7 +479,8 @@ foreach ($officialCatalog as $item) {
         font-size: 0.83rem;
         font-weight: 600;
         text-decoration: none;
-        flex-shrink: 0;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
     }
 
     .lw-btn-ig-pill {
@@ -487,7 +492,8 @@ foreach ($officialCatalog as $item) {
         font-size: 0.83rem;
         font-weight: 600;
         text-decoration: none;
-        flex-shrink: 0;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
     }
 
     .lw-btn-ig-pill:hover {

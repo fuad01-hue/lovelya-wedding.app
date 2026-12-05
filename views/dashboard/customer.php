@@ -207,6 +207,8 @@ $unduhMantuImg = $resolveLocalImg('unduh-mantu');
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
         gap: 8px;
         background-color: #1E7E48;
         color: #FFFFFF;
@@ -228,6 +230,8 @@ $unduhMantuImg = $resolveLocalImg('unduh-mantu');
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
         gap: 8px;
         background-color: #FFFFFF;
         color: #A62B54;
@@ -390,6 +394,13 @@ $unduhMantuImg = $resolveLocalImg('unduh-mantu');
         .cust-schedule-grid,
         .cust-gallery-grid {
             grid-template-columns: 1fr;
+        }
+
+        #galeri-portofolio .btn-ig-official {
+            white-space: normal !important;
+            max-width: 100%;
+            text-align: center;
+            line-height: 1.35;
         }
     }
 </style>

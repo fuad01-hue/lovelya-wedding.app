@@ -125,9 +125,68 @@ html, body {
 }
 
 /* =========================================================
+   MODE TABLET / LAPTOP KECIL (861px - 1120px)
+   ========================================================= */
+@media (min-width: 861px) and (max-width: 1120px) {
+    .atelier-rail {
+        width: 220px;
+    }
+
+    .atelier-content {
+        padding: 22px 24px 40px;
+    }
+
+    .ledger-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ledger-cell {
+        border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .ledger-cell:nth-child(2n) {
+        border-right: none;
+    }
+
+    .ledger-cell:nth-last-child(-n+2) {
+        border-bottom: none;
+    }
+}
+
+/* =========================================================
    MODE HP & TABLET (<= 860px): TOPBAR, NAV HORIZONTAL & DRAWER
    ========================================================= */
 @media (max-width: 860px) {
+    /* Tap targets minimal 44x44px di perangkat sentuh */
+    #lwSidebarToggle,
+    #lwSidebarCloseBtn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .rail-link,
+    .btn-rail-logout,
+    .btn-atelier-primary,
+    .btn-atelier-dark,
+    .btn-atelier-outline,
+    .btn-atelier-danger,
+    .slot-chip {
+        min-height: 44px;
+    }
+
+    /* Login Split Reflow di HP */
+    .login-split {
+        grid-template-columns: 1fr !important;
+        min-height: auto !important;
+    }
+
+    .login-showcase {
+        padding: 28px 20px !important;
+    }
+
+    .login-form-pane {
+        padding: 28px 20px !important;
+    }
     #lwMobileBackdrop {
         display: none;
         position: fixed;
@@ -142,10 +201,12 @@ html, body {
     }
 
     /* Sidebar sebagai Slide-in Drawer di HP */
+    aside.atelier-rail[data-lw-sidebar],
     [data-lw-sidebar] {
         position: fixed !important;
         top: 0 !important;
         left: 0 !important;
+        margin: 0 !important;
         transform: translateX(-105%) !important;
         width: 275px !important;
         max-width: 84vw !important;
@@ -174,21 +235,23 @@ html, body {
         min-width: 0 !important;
     }
 
-    /* Topbar Sticky di HP */
-    [data-lw-topbar] {
+    /* Topbar Sticky Ringkas 1 Baris di HP */
+    [data-lw-topbar],
+    .atelier-topbar {
         position: sticky !important;
         top: 0 !important;
         z-index: 1045 !important;
         height: auto !important;
-        min-height: 54px !important;
+        min-height: 0 !important;
         background: #faf6f2 !important;
         border-bottom: 1px solid #e6dfd5 !important;
-        padding: 0.55rem 0.9rem !important;
+        padding: 0.65rem 0.9rem !important;
+        margin: 0 !important;
         gap: 0.5rem !important;
     }
 
     .topbar-left {
-        gap: 0.5rem !important;
+        gap: 0.55rem !important;
         min-width: 0 !important;
         flex: 1 1 auto !important;
     }
@@ -202,10 +265,9 @@ html, body {
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
-        font-size: 0.84rem !important;
+        font-size: 0.88rem !important;
     }
 
-    .topbar-brand-label,
     .topbar-sep,
     .topbar-date {
         display: none !important;
@@ -241,8 +303,9 @@ html, body {
     #lwMobileTopNav a {
         display: inline-flex !important;
         align-items: center !important;
+        min-height: 44px !important;
         white-space: nowrap !important;
-        padding: 0.42rem 0.85rem !important;
+        padding: 0.45rem 0.95rem !important;
         border-radius: 999px !important;
         font-size: 0.8rem !important;
         font-weight: 600 !important;

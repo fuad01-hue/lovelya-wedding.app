@@ -25,8 +25,8 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
     <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg?v=13">
     <title>Lovelya Wedding — <?= Security::e($breadcrumbTitle) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="assets/css/atelier.css?v=13" rel="stylesheet">
-    <link href="assets/css/responsive.css?v=13" rel="stylesheet">
+    <link href="assets/css/atelier.css?v=15" rel="stylesheet">
+    <link href="assets/css/responsive.css?v=15" rel="stylesheet">
     <style>
         /* Top Navigation Pill Bar for All Users */
         .atelier-shell {
@@ -181,20 +181,6 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
             margin-left: 0 !important;
             width: 100% !important;
             flex: 1 1 auto;
-        }
-        @media (max-width: 860px) {
-            .atelier-rail {
-                flex-wrap: wrap;
-                width: calc(100% - 20px) !important;
-                border-radius: 20px !important;
-                padding: 10px 14px !important;
-            }
-            .atelier-rail .rail-nav {
-                order: 3;
-                width: 100%;
-                padding-top: 0.5rem !important;
-                border-top: 1px solid #EFE8DF;
-            }
         }
     </style>
     <script defer src="assets/js/responsive.js?v=13"></script>
