@@ -359,6 +359,13 @@ $unduhMantuImg = $resolveLocalImg('unduh-mantu');
         display: flex;
         flex-direction: column;
         gap: 0.65rem;
+        box-shadow: 0 1px 2px rgba(28, 32, 30, 0.03);
+        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .cust-gallery-card:hover {
+        border-color: var(--border-strong);
+        box-shadow: 0 4px 14px rgba(28, 32, 30, 0.05);
     }
 
     .cust-gallery-img {

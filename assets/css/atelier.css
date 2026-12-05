@@ -56,6 +56,13 @@ body {
     font-size: 14px;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-terracotta);
+    outline-offset: 2px;
 }
 
 /* Typography Utilities */
@@ -260,6 +267,9 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
 }
 
 .topbar-left {
@@ -348,13 +358,14 @@ body {
     margin: 4px 0 0;
 }
 
-/* Architectural Surfaces & Panels (Hairline Precision, No Heavy Shadows) */
+/* Architectural Surfaces & Panels (Hairline Precision, Grounded Elevation) */
 .atelier-panel {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-md);
     padding: 22px 24px;
     margin-bottom: 22px;
+    box-shadow: 0 1px 2px rgba(28, 32, 30, 0.03), 0 4px 12px rgba(28, 32, 30, 0.02);
 }
 
 .panel-header {
@@ -392,6 +403,7 @@ body {
     border-radius: var(--radius-md);
     margin-bottom: 24px;
     overflow: hidden;
+    box-shadow: 0 1px 2px rgba(28, 32, 30, 0.03), 0 4px 12px rgba(28, 32, 30, 0.02);
 }
 
 .ledger-cell {
@@ -453,6 +465,12 @@ body {
 .btn-atelier-primary:hover {
     background-color: var(--accent-terracotta-hover);
     color: #FFFFFF;
+}
+
+.btn-atelier-primary:active,
+.btn-atelier-dark:active,
+.btn-atelier-outline:active {
+    transform: translateY(1px);
 }
 
 .btn-atelier-dark {
