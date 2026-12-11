@@ -1159,3 +1159,4 @@ document.querySelectorAll('.lw-cat-tab').forEach(function (tab) {
     });
 });
 </script>
+<?php require __DIR__ . '/layout/whatsapp_float.php'; ?>

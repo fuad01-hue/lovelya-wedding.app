@@ -780,5 +780,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
         })();
     </script>
+<?php require __DIR__ . '/views/layout/whatsapp_float.php'; ?>
 </body>
 </html>

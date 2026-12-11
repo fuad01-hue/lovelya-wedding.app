@@ -270,6 +270,9 @@
                 <div class="lw-register-divider"><span>Pelanggan Baru?</span></div>
                 <p class="lw-register-hint">Belum punya akun untuk memesan paket pernikahan?</p>
                 <a href="register.php" class="lw-btn-register">Daftar Akun Pelanggan Baru &rarr;</a>
+                <div style="margin-top: 14px; text-align: center;">
+                    <a href="index.php" style="font-size: 13px; color: var(--accent-terracotta); font-weight: 600; text-decoration: none;">&larr; Kembali ke Beranda</a>
+                </div>
             </div>
         </div>
     </div>
@@ -292,4 +295,5 @@
     });
 })();
 </script>
+<?php require __DIR__ . '/../layout/whatsapp_float.php'; ?>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

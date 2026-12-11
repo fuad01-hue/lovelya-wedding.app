@@ -364,4 +364,5 @@ function kirimTanyaWa() {
 }
 </script>
 
+<?php require __DIR__ . '/views/layout/whatsapp_float.php'; ?>
 <?php require __DIR__ . '/views/layout/footer.php'; ?>
