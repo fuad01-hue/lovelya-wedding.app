@@ -602,6 +602,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     </style>
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg?v=15">
+    <link rel="shortcut icon" href="assets/img/logo.svg?v=15">
+    <link rel="apple-touch-icon" href="assets/img/logo.svg?v=15">
 </head>
 <body>
     <div class="page-grid">

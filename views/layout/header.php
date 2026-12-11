@@ -184,6 +184,9 @@ $breadcrumbTitle = $pageLabels[$currentPage] ?? 'Workspace';
         }
     </style>
     <script defer src="assets/js/responsive.js?v=13"></script>
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg?v=15">
+    <link rel="shortcut icon" href="assets/img/logo.svg?v=15">
+    <link rel="apple-touch-icon" href="assets/img/logo.svg?v=15">
 </head>
 <body>
 <?php if ($user): ?>
